@@ -43,6 +43,12 @@ remain unchanged for standalone clones. Dependency changes need both the
 standalone lockfile and, after updating the gitlink, a refreshed root lockfile.
 Installing dependencies does not update submodule commits.
 
+CI caches public Bun package downloads by platform, Bun version, install scope
+and lockfile. It always runs a frozen install, not a restore of `node_modules`.
+Builds for the Web, desktop, docs and marketing site select only the workspaces
+they need. The Bun version comes from root `packageManager`. Private SDK files,
+build outputs and deployment credentials are not included in the cache.
+
 ## Frontend and local signaling together {#frontend-and-local-signaling-together}
 
 After the root install and submodule initialization:
@@ -187,9 +193,11 @@ Server secrets stay in the server environment, not in the frontend. Root `dev:se
 `dev:worker`, `test:server`, `test:worker` and `build:server` are convenience
 wrappers after the workspace dependencies are installed.
 
-The root `Signaling servers` workflow recursively checks out the pinned commits
-and installs from the root lockfile before running server checks. It does not
-publish either server; their own repositories retain their release workflows.
+The root **Signaling servers** workflow runs on changes to the gitlinks or
+shared workspace install inputs, and can also be started manually. It checks
+out the pinned commits and installs from the root lockfile before running server
+checks. It does not publish either server; their own repositories retain their
+release workflows.
 Workflows nested inside a
 submodule do not automatically execute as workflows of the parent repository.
 
@@ -226,6 +234,8 @@ and host `apps/web/dist`. See [Server deployment](../../deployment/backend.md) o
 for Bun and Cloudflare Worker configuration, startup, and connection checks.
 
 Initialize submodules before building the frontend Docker image or running
-Compose. The frontend image reads all workspace manifests and installs only the
-root tooling and frontend dependencies. Compose uses the pinned local Bun
-server submodule as its server build context, with that server's standalone lock.
+Compose. The frontend image installs only the root tooling and frontend
+workspaces from the shared lockfile and patches. BuildKit reuses Bun package
+downloads when the install layer changes. The frontend build layer copies only
+the Web app and shared packages. Compose uses the pinned local Bun server
+submodule as its server build context, with that server's standalone lock.

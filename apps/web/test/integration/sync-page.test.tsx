@@ -446,23 +446,27 @@ describe("sidebar shared directory", () => {
       });
     });
     const view = mount("b");
-    const title = await screen.findByTitle("file-00.txt");
+    await screen.findByTitle("file-00.txt");
+    const row = () =>
+      within(
+        screen.getByTitle("file-00.txt").closest("li")!,
+      );
     fireEvent.click(
-      within(title.closest("li")!).getByRole("button", {
+      row().getByRole("button", {
         name: "shared_files.get",
       }),
     );
     // Waiting must not revive the old 25% indeterminate download arc.
-    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(row().queryByRole("progressbar")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "tasks.pause" }),
+      row().getByRole("button", { name: "tasks.pause" }),
     ).toBeDefined();
     setDownloadProgress((task) => ({
       ...task!,
       status: "running",
       bytes: 0,
     }));
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
+    expect(row().getByRole("progressbar")).toHaveAttribute(
       "aria-valuenow",
       "0",
     );
@@ -471,27 +475,25 @@ describe("sidebar shared directory", () => {
       status: "running",
       bytes: 25,
     }));
-    expect(
-      screen
-        .getByRole("progressbar")
-        .getAttribute("aria-valuenow"),
-    ).toBe("25");
+    expect(row().getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "25",
+    );
     fireEvent.click(
-      screen.getByRole("button", { name: "tasks.pause" }),
+      row().getByRole("button", { name: "tasks.pause" }),
     );
     expect(pause).toHaveBeenCalledOnce();
     fireEvent.click(
-      screen.getByRole("button", { name: "tasks.resume" }),
+      row().getByRole("button", { name: "tasks.resume" }),
     );
     expect(resume).toHaveBeenCalledOnce();
     view.setActive(false);
     view.setActive(true);
     await screen.findByTitle("file-00.txt");
-    expect(
-      screen
-        .getByRole("progressbar")
-        .getAttribute("aria-valuenow"),
-    ).toBe("25");
+    expect(row().getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "25",
+    );
     expect(download).toHaveBeenCalledOnce();
     const file = cacheFirstFile();
     setDownloadProgress((task) => ({
@@ -500,17 +502,12 @@ describe("sidebar shared directory", () => {
       bytes: 100,
       canPause: false,
     }));
-    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(row().queryByRole("progressbar")).toBeNull();
     expect(
-      screen.queryByText("tasks.status.completed"),
+      row().queryByText("tasks.status.completed"),
     ).toBeNull();
-    const completed = within(
-      screen.getByTitle("file-00.txt").closest("li")!,
-    );
     fireEvent.click(
-      completed.getByRole("button", {
-        name: /file-00.txt/,
-      }),
+      row().getByRole("button", { name: /file-00.txt/ }),
     );
     expect(previewOpen).toHaveBeenCalledOnce();
     expect(previewOpen).toHaveBeenCalledWith(file);
@@ -518,9 +515,9 @@ describe("sidebar shared directory", () => {
     view.setActive(false);
     view.setActive(true);
     await screen.findByTitle("file-00.txt");
-    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(row().queryByRole("progressbar")).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: /file-00.txt/ }),
+      row().getByRole("button", { name: /file-00.txt/ }),
     );
     expect(previewOpen).toHaveBeenCalledTimes(2);
   });

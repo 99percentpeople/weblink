@@ -19,7 +19,6 @@ jobs:
       PAGES_PROJECT_NAME: weblink
       VITE_WEBSOCKET_URL: ${{ vars.VITE_WEBSOCKET_URL }}
       WEBLINK_STUN_SERVERS: ${{ vars.WEBLINK_STUN_SERVERS }}
-      VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
 
     steps:
       - name: Check out release
@@ -33,15 +32,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/workspace-install
         with:
-          bun-version: 1.4.2
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          scope: web
 
       - name: Build production bundle
+        env:
+          VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
         run: |
           bun apps/web/scripts/check-build-env.ts production
           bun run build

@@ -20,12 +20,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Checks
+  check-suite:
+    name: Checks (${{ matrix.suite }})
     # Full correctness checks belong to PRs/public, not the release tag again.
     if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [tooling, unit, integration, browser]
 
     steps:
       - name: Check out repository
@@ -34,39 +38,37 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.2
-
       # Vitest runs in Node. Node 22 clones File as Blob, losing metadata before
       # fake-indexeddb can exercise the browser's File persistence contract.
       - name: Set up Node for checks and browser regressions
         uses: actions/setup-node@v5
         with:
           node-version: 24
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/workspace-install
 
       - name: Type-check web and desktop
+        if: matrix.suite == 'tooling'
         run: |
           bun run lint
           bun run --cwd apps/desktop lint
 
+      - name: Run desktop adapter and CI tooling tests
+        if: matrix.suite == 'tooling'
+        run: |
+          bun run --cwd apps/desktop test
+          bun test ./scripts/test/private-sdk-pin.test.mjs
+          node --test scripts/test/ci-preview.test.mjs
+
       - name: Run unit tests
+        if: matrix.suite == 'unit'
         run: bun run test:unit
 
-      - name: Run desktop adapter tests
-        run: bun run --cwd apps/desktop test
-
-      - name: Check native SDK pin validation
-        run: bun test ./scripts/test/private-sdk-pin.test.mjs
-
       - name: Run integration tests
+        if: matrix.suite == 'integration'
         run: bun run test:integration
 
       - name: Check real browser persistence, messaging and audio playback
+        if: matrix.suite == 'browser'
         timeout-minutes: 5
         env:
           CHROMIUM_PATH: google-chrome
@@ -75,6 +77,46 @@ jobs:
           dbus-run-session -- node apps/web/scripts/run-browser-check.mjs --conversations
           dbus-run-session -- node apps/web/scripts/run-messaging-check.mjs
           dbus-run-session -- node apps/web/scripts/run-browser-check.mjs --audio-playback
+
+  checks:
+    # A skipped status counts as passing branch protection. Report canceled
+    # and failed suites as failures rather than skipping the required check.
+    name: Checks
+    needs: check-suite
+    if: ${{ always() && github.ref_type != 'tag' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all check suites to pass
+        env:
+          SUITE_RESULT: ${{ needs.check-suite.result }}
+        run: test "$SUITE_RESULT" = success
+
+  preview-plan:
+    name: Plan development builds
+    if: >-
+      github.repository == '99percentpeople/weblink' &&
+      github.ref == 'refs/heads/public' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      web: ${{ steps.targets.outputs.web }}
+      desktop: ${{ steps.targets.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select previews changed since the last successful public CI
+        id: targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-preview.mjs
 
   release-validation:
     name: Validate release metadata
@@ -87,16 +129,17 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version-file: package.json
       # This validator uses only built-ins; no workspace install is needed.
       - run: bun scripts/release-metadata.mjs "$GITHUB_REF_NAME"
 
   desktop-dev:
     name: Desktop development build
-    needs: checks
+    needs: [checks, preview-plan]
     # Private SDK access is reserved for reviewed code on the official branch.
     # PRs (including forks) retain Web/TypeScript checks without SDK credentials.
     if: >-
+      needs.preview-plan.outputs.desktop == 'true' &&
       github.repository == '99percentpeople/weblink' &&
       github.ref == 'refs/heads/public' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -106,8 +149,9 @@ jobs:
 
   deploy-dev:
     name: Deploy development site
-    needs: checks
+    needs: [checks, preview-plan]
     if: >-
+      needs.preview-plan.outputs.web == 'true' &&
       github.repository == '99percentpeople/weblink' &&
       github.ref == 'refs/heads/public' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&

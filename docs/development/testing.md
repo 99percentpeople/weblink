@@ -63,8 +63,9 @@ bun run test:integration
 bun run test
 ```
 
-CI 将单元、集成测试分成独立步骤，便于定位失败边界。Vitest 在 Node 24 下运行，即使用 Bun 调用也一样；CI 在检查前选择该版本，让 fake IndexedDB 中的 `structuredClone(File)` 保留文件元数据。真实 Chromium 迁移覆盖负责验证浏览器契约。
-共享 Checks 任务只运行一次 Web、桌面 TypeScript 检查、桌面适配器测试，以及 Chromium 缓存迁移、会话存储和私聊回归。开发 Web 部署与 Windows 开发构建依赖该任务。`web-dev.yml`、`web-production.yml`、`desktop-dev.yml`、`desktop-production.yml` 是由 `ci.yml` 调用的可复用工作流；开发在 `public` 推送时运行，桌面开发也验证 PR，生产在稳定版本标签上运行。Windows 开发任务在构建程序前运行 Rust 格式与原生测试。稳定标签仅验证发布元数据并构建生产产物，不重跑这些套件或编译 full-LTO 测试二进制，因此须先在分支 CI 验证提交。
+CI 并行运行工具与类型检查、单元测试、集成测试和浏览器检查。所有套件通过后，分支保护要求的 **Checks** 才会通过。Vitest 在 Node 24 下运行，即使用 Bun 调用也一样；这让 fake IndexedDB 中的 `structuredClone(File)` 保留文件元数据。真实 Chromium 仍检查缓存迁移、会话存储、私聊和音频播放。
+
+开发 Web 部署与 Windows 开发构建都依赖 **Checks**。`public` 推送与上一次成功的推送 CI 比较，避免取消或失败的构建被后续提交漏掉。Web 或共享代码变更构建两种预览，仅原生变更构建 Windows，仅文档、营销站或信令变更不重建应用预览。找不到可用基线，或在 `public` 手动运行 **CI** 时，会构建两种预览。PR 运行并行检查，但不使用私有 SDK。Windows 开发任务在构建程序前运行 Rust 格式与原生测试。稳定标签仅验证发布元数据并构建生产产物，不重跑这些套件或编译 full-LTO 测试二进制，因此须先在分支 CI 验证提交。
 开发拖放检查直接运行 Cargo 构建元数据报告的测试程序，不再次启动 Cargo 构建。
 
 本地迭代先运行受影响测试，完整跨平台检查交给 CI。只有失败或新修改有依据时才重复检查未变化层。更新器的回环 HTTP fixture 位于仓库相对路径 `apps/desktop/src-tauri/src/updates/test_http.rs`，只依赖 Rust 标准库，可用 `rustc --test` 运行，无需编译 Tauri 和媒体 crate。Windows 开发 CI 在原生构建前检查它，Cargo 正常套件也包含它。Socket 测试显式控制阻塞模式、处理分片请求并限制 I/O；本地 fixture HTTP 客户端禁用代理，但不修改进程全局代理配置。

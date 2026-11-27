@@ -24,15 +24,14 @@ jobs:
       VITE_SHARE_URL: ${{ vars.VITE_SHARE_URL || 'https://webl.ink' }}
       VITE_WEBSOCKET_URL: ${{ vars.VITE_WEBSOCKET_URL }}
       WEBLINK_STUN_SERVERS: ${{ vars.WEBLINK_STUN_SERVERS }}
-      VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
     steps:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/workspace-install
         with:
-          bun-version: 1.4.2
+          scope: desktop
       - name: Install Rust
         run: rustup toolchain install
       # Only public crates.io archives/index may enter the public Actions cache.
@@ -46,9 +45,6 @@ jobs:
       - uses: ./.github/actions/private-sdk
         with:
           ssh-key: ${{ secrets.NATIVE_SDK_READ_KEY }}
-      - run: bun install --frozen-lockfile
-      - name: Verify desktop build configuration
-        run: bun apps/web/scripts/check-build-env.ts desktop
       - name: Prepare signed updater configuration
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -56,7 +52,12 @@ jobs:
       # PR/public CI owns TypeScript/native tests and formatting. Release builds
       # compile only the shipping executable, avoiding the full-LTO test binaries.
       - name: Build desktop frontend
-        run: bun run --cwd apps/web build:desktop
+        env:
+          VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
+        run: |
+          bun apps/web/scripts/check-build-env.ts desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run --cwd apps/web build:desktop
       - name: Build Windows executable and installer
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

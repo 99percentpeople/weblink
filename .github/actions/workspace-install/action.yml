@@ -1,0 +1,42 @@
+name: Install public Bun dependencies
+description: Restore public package downloads and install the selected workspaces from bun.lock
+inputs:
+  scope:
+    description: Workspace selection (all, web, desktop, docs, or www)
+    default: all
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      id: bun
+      with:
+        bun-version-file: package.json
+    # Keep this directory separate from node_modules, SDK checkouts and build output.
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: packages
+      with:
+        path: ${{ runner.temp }}/weblink-public-bun
+        key: public-bun-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ inputs.scope }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'patches/**') }}
+        restore-keys: |
+          public-bun-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ inputs.scope }}-
+    - name: Install from the frozen workspace lockfile
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        WORKSPACE_SCOPE: ${{ inputs.scope }}
+        BUN_INSTALL_CACHE_DIR: ${{ runner.temp }}/weblink-public-bun
+        HUSKY: "0"
+      run: |
+        case "$WORKSPACE_SCOPE" in
+          all) set -- ;;
+          desktop) set -- --filter @weblink/web --filter @weblink/desktop ;;
+          web|docs|www) set -- --filter "@weblink/$WORKSPACE_SCOPE" ;;
+          *) echo "Unknown workspace scope: $WORKSPACE_SCOPE" >&2; exit 1 ;;
+        esac
+        bun install --frozen-lockfile --prefer-offline "$@"
+    - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: steps.packages.outputs.cache-hit != 'true'
+      with:
+        path: ${{ runner.temp }}/weblink-public-bun
+        key: ${{ steps.packages.outputs.cache-primary-key }}

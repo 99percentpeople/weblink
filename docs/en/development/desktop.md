@@ -54,12 +54,12 @@ must pin the same full commit. The action retrieves the release ZIP through
 Git LFS and removes authentication before Cargo reads the local checkout.
 Rotating the deploy key requires replacing it in the SDK and updating this secret.
 
-Native CI runs only for the official `public` branch's push/manual builds and
-validated release tags. PRs and forks still run Web/TypeScript checks without SDK
-access. Public Actions caches contain only crates.io index/archive files: private
-Git sources and native build outputs must not be cached because fork PRs can
-restore base-branch caches. Do not upload the Cargo Git directory, SDK checkout or
-native debug artifacts. Removing native build caches increases desktop CI time.
+Native CI runs only for affected pushes or manual runs on the official `public`
+branch, and validated release tags. PRs and forks still run Web/TypeScript checks
+without SDK access. The Cargo cache contains only crates.io index/archive files:
+private Git sources and native build outputs must not be cached because fork PRs
+can restore base-branch caches. Do not upload the Cargo Git directory, SDK
+checkout or native debug artifacts. Removing native build caches increases desktop CI time.
 An SDK read failure fails only the desktop job; Web deployment remains independent.
 
 The fork uses `main` for official upstream history and `weblink-native-media`
@@ -98,12 +98,13 @@ producing an executable. `bun run dev:desktop` continues to support plain WebSoc
 development servers without changing packaged WebView security settings.
 CI runs shared web/desktop TypeScript checks and tests once. `desktop-dev.yml`
 then runs Rust tests and a `--no-bundle` build in the same release profile and
-with the same `tauri/custom-protocol` feature. Both desktop workflows build the
-frontend before Rust tests; `tauri.ci.conf.json` skips rebuilding it during
-packaging. Normal local builds retain their frontend build hook. Dev CI disables
+with the same `tauri/custom-protocol` feature. Development CI builds the
+frontend before Rust tests, and production CI builds it before packaging. Both
+skip Tauri's duplicate frontend build hook. Normal local builds retain it. Dev CI disables
 LTO and uses 16 codegen units to reduce compilation and cache overhead.
 Its `weblink-windows-x64` artifact contains `weblink-desktop.exe`; the target
-machine needs WebView2 installed. Only public registry dependencies are cached.
+machine needs WebView2 installed. Only public Bun and Cargo registry downloads
+are cached across runners.
 
 For an opt-in Windows x64 build optimized for size, install the pinned nightly
 toolchain and its standard-library sources, then use the size build command:

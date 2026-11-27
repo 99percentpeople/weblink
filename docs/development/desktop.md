@@ -14,7 +14,7 @@ MCP 客户端使用本地签发的令牌认证。来自另一台 Weblink 设备�
 
 安装 [Tauri 前置依赖](https://v2.tauri.app/start/prerequisites/)：Windows 需要 MSVC 14.44（Visual Studio 2022 17.14）或更新版本、Windows SDK 10.0.26100 或更新版本、Rust 和 WebView2。原生 WebRTC 在首次 Cargo 构建时下载预编译库；根 Cargo 配置选择该库要求的静态 MSVC 运行时。仓库通过 `rust-toolchain.toml` 固定 Rust，通过 `package.json` 固定 Bun。Cargo 还会从 [Weblink fork](https://github.com/99percentpeople/rust-sdks/tree/bf9999f9314ff677830ee342973f495d20a474ff) 获取修补后的 WebRTC 绑定，完整 Git 修订固定在根 `Cargo.toml` 和 `Cargo.lock` 中。该 fork 为私有仓库。本地 Windows x64 构建者需要 Git 读取权限及已认证的 GitHub CLI，以完成首次原生库下载。离线构建可将 `LK_WINDOWS_WEBRTC_ARCHIVE` 设为匹配的 SDK 发布 ZIP；SDK 解压前会验证 SHA-256。普通 Web 构建和 TypeScript 检查不会获取该 SDK。官方桌面 Actions 使用仓库 secret `NATIVE_SDK_READ_KEY`，这是仅对此 SDK 仓库有只读权限的 SSH deploy key。两个原生 crate 必须固定同一个完整提交。Action 通过 Git LFS 获取发布 ZIP，并在 Cargo 读取本地 checkout 前移除认证。轮换 deploy key 时需同时在 SDK 中替换密钥并更新该 secret。
 
-原生 CI 仅用于官方 `public` 分支 push、手动构建及已验证的发布标签。PR 和 fork 仍运行不需 SDK 权限的 Web/TypeScript 检查。公开 Actions 缓存只包含 crates.io 索引和归档；不能缓存私有 Git 源码或原生构建输出，因为 fork PR 可以恢复基础分支缓存。不要上传 Cargo Git 目录、SDK checkout 或原生调试产物。移除原生构建缓存会增加桌面 CI 耗时。SDK 读取失败只导致桌面任务失败，Web 部署仍独立执行。
+原生 CI 仅用于影响桌面端的官方 `public` 分支推送、手动构建及已验证的发布标签。PR 和 fork 仍运行不需 SDK 权限的 Web/TypeScript 检查。Cargo 缓存只包含 crates.io 索引和归档；不能缓存私有 Git 源码或原生构建输出，因为 fork PR 可以恢复基础分支缓存。不要上传 Cargo Git 目录、SDK checkout 或原生调试产物。移除原生构建缓存会增加桌面 CI 耗时。SDK 读取失败只导致桌面任务失败，Web 部署仍独立执行。
 
 fork 使用 `main` 保存官方上游历史，`weblink-native-media` 保存已集成的 Weblink 变更。功能开发可在集成前固定已发布的功能提交。将完整 Weblink 补丁序列 rebase 到更新后的 `main`，确保我们的提交始终位于官方提交之后；用 `git range-diff` 验证补丁，验证后更新两个固定依赖文件。初始化 Git 子模块后，在仓库根目录运行：
 
@@ -33,7 +33,7 @@ cargo test --workspace --locked
 bun run build:desktop --bundles nsis
 ```
 
-NSIS 命令应在 Windows 上执行。只构建宿主程序而不生成安装器时，使用 `bun run build:desktop --no-bundle`。桌面前端输出至 `apps/desktop/dist`，Rust 二进制和安装器输出至根 `target/`。打包后的桌面页面使用安全源，非 loopback 信令端点必须使用 `wss://`；打包版本仅允许 loopback 端点使用 `ws://`。桌面模式下 Vite 也读取 `apps/web/.env.local`，因此其中的局域网开发端点必须通过构建环境中的 `VITE_WEBSOCKET_URL` 或 `apps/web/.env.desktop.local` 覆盖。构建会在生成可执行文件前拒绝不兼容端点。`bun run dev:desktop` 仍支持普通 WebSocket 开发服务，无需更改打包 WebView 的安全设置。CI 只运行一次共享 Web/桌面 TypeScript 检查和测试；之后 `desktop-dev.yml` 使用相同 release profile 和 `tauri/custom-protocol` feature 运行 Rust 测试及 `--no-bundle` 构建。两个桌面工作流都先构建前端再运行 Rust 测试；`tauri.ci.conf.json` 在打包时跳过重复前端构建。本地普通构建保留前端构建钩子。开发 CI 禁用 LTO，使用 16 个 codegen unit 以减少编译和缓存开销。`weblink-windows-x64` 产物包含 `weblink-desktop.exe`，目标机器需要安装 WebView2。缓存只包含公开注册表依赖。
+NSIS 命令应在 Windows 上执行。只构建宿主程序而不生成安装器时，使用 `bun run build:desktop --no-bundle`。桌面前端输出至 `apps/desktop/dist`，Rust 二进制和安装器输出至根 `target/`。打包后的桌面页面使用安全源，非 loopback 信令端点必须使用 `wss://`；打包版本仅允许 loopback 端点使用 `ws://`。桌面模式下 Vite 也读取 `apps/web/.env.local`，因此其中的局域网开发端点必须通过构建环境中的 `VITE_WEBSOCKET_URL` 或 `apps/web/.env.desktop.local` 覆盖。构建会在生成可执行文件前拒绝不兼容端点。`bun run dev:desktop` 仍支持普通 WebSocket 开发服务，无需更改打包 WebView 的安全设置。CI 只运行一次共享 Web/桌面 TypeScript 检查和测试；之后 `desktop-dev.yml` 使用相同 release profile 和 `tauri/custom-protocol` feature 运行 Rust 测试及 `--no-bundle` 构建。开发工作流在运行 Rust 测试前构建前端，生产工作流在打包前构建前端；两者均跳过 Tauri 中重复的前端构建钩子。本地普通构建保留前端构建钩子。开发 CI 禁用 LTO，使用 16 个 codegen unit 以减少编译和缓存开销。`weblink-windows-x64` 产物包含 `weblink-desktop.exe`，目标机器需要安装 WebView2。跨 runner 仅缓存公开 Bun 和 Cargo 注册表下载。
 
 若选择针对体积优化的 Windows x64 构建，先安装固定版本的 nightly 工具链及标准库源码，再执行体积优化构建命令：
 

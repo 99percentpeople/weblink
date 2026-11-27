@@ -16,6 +16,7 @@ on:
       - "bunfig.toml"
       - "scripts/static-site.mjs"
       - "scripts/test/static-site.test.mjs"
+      - ".github/actions/workspace-install/**"
       - ".github/workflows/docs.yml"
   push:
     branches:
@@ -34,6 +35,7 @@ on:
       - "bunfig.toml"
       - "scripts/static-site.mjs"
       - "scripts/test/static-site.test.mjs"
+      - ".github/actions/workspace-install/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
     inputs:
@@ -70,10 +72,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/workspace-install
         with:
-          bun-version: 1.4.2
-      - run: bun install --frozen-lockfile
+          scope: docs
       - run: node --test scripts/test/static-site.test.mjs
       - run: bun run check:docs
       - run: bun run build:docs
@@ -113,9 +114,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Compare published content
+        id: changes
+        env:
+          FORCE_DEPLOY: ${{ inputs.force || inputs.create_project || false }}
+        run: node scripts/static-site.mjs check docs apps/docs/dist "$PAGES_URL"
       - uses: oven-sh/setup-bun@v2
+        if: steps.changes.outputs.changed == 'true'
         with:
-          bun-version: 1.4.2
+          bun-version-file: package.json
       - name: Create Pages project for initial deployment
         if: inputs.create_project == true
         env:
@@ -124,11 +131,6 @@ jobs:
         run: >-
           bunx wrangler@4.137.0 pages project create "$PAGES_PROJECT_NAME"
           --production-branch public
-      - name: Compare published content
-        id: changes
-        env:
-          FORCE_DEPLOY: ${{ inputs.force || inputs.create_project || false }}
-        run: node scripts/static-site.mjs check docs apps/docs/dist "$PAGES_URL"
       - name: Deploy documentation
         if: steps.changes.outputs.changed == 'true'
         env:

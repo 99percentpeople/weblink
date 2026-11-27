@@ -24,6 +24,8 @@ PWA 插件与资源生成器使用相互兼容的 **2.x** 版本线，支持 Vit
 
 Git 子模块固定服务器源码版本，并保留独立发布工作流。工作区安装使用根 `bun.lock`；各服务器自己的锁文件供独立克隆使用。修改服务器依赖时，需要更新其独立锁文件，并在更新 gitlink 后刷新根锁文件。安装依赖本身不会更新子模块提交。
 
+CI 按平台、Bun 版本、安装范围和锁文件缓存公开依赖下载。每次仍按锁文件执行安装，不恢复 `node_modules`。Web、桌面、文档和营销站构建只安装所需工作区；Bun 版本从根目录 `packageManager` 读取。缓存不包含私有 SDK、构建产物或部署凭据。
+
 ## 同时运行前端和本地信令 {#frontend-and-local-signaling-together}
 
 完成根目录依赖安装与子模块初始化后：
@@ -118,7 +120,7 @@ bun run dev
 
 独立克隆服务器仓库时，在该仓库运行 `bun install --frozen-lockfile`，使用其自己的锁文件，并遵循各服务器的环境示例与部署说明。服务器密钥留在服务器环境中，不放入前端。安装工作区依赖后，根目录的 `dev:server`、`dev:worker`、`test:server`、`test:worker` 和 `build:server` 提供便捷入口。
 
-根 `Signaling servers` 工作流递归检出固定提交，从根锁文件安装依赖后执行服务器检查，不发布任何服务器。发布仍由各自仓库的工作流负责。子模块中的工作流不会自动作为父仓库的工作流运行。
+根 **Signaling servers** 工作流在子模块指针或共享依赖安装配置有变化时运行，也可以手动启动。它检出固定提交，从根锁文件安装依赖后执行服务器检查。发布仍由各自仓库的工作流负责；子模块中的工作流不会自动作为父仓库的工作流运行。
 
 ## 更新子模块 {#updating-a-submodule}
 
@@ -142,4 +144,4 @@ Worker 在 `servers/weblink-ws-worker` 下采用相同流程。`git submodule up
 
 自行部署时，按 [Web 端部署](../zh/deployment/hosting.md)配置 `apps/web/.env.local`，运行根目录的 `bun run build`，再托管 `apps/web/dist`。Bun 服务和 Cloudflare Worker 的配置、启动及连接验证分别见 [Server 部署](../zh/deployment/backend.md)与 [Worker 部署](../zh/deployment/worker.md)。
 
-构建前端 Docker 镜像或运行 Compose 前，先初始化子模块。前端镜像读取所有工作区清单，只安装根工具和前端依赖。Compose 以固定版本的本地 Bun 服务器子模块作为服务器构建上下文，使用该服务器的独立锁文件。
+构建前端 Docker 镜像或运行 Compose 前，先初始化子模块。前端镜像使用根锁文件和补丁，只安装根工具和前端依赖。安装层变化时，BuildKit 会复用 Bun 包下载；前端构建层只复制 Web 应用与共享包。Compose 以固定版本的本地 Bun 服务器子模块作为服务器构建上下文，使用该服务器的独立锁文件。

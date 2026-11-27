@@ -84,20 +84,23 @@ The default correctness suite runs both unit and integration tests:
 bun run test
 ```
 
-CI runs unit and integration as separate steps so a failure clearly identifies
-the affected boundary. Vitest runs under Node 24, including when invoked by Bun;
-CI selects it before checks so `structuredClone(File)` preserves file metadata
-in fake IndexedDB. Real Chromium migration coverage verifies the browser contract.
-The shared Checks job runs web/desktop TypeScript checks,
-desktop adapter tests, and Chromium cache migration, conversation storage and private messaging
-regressions once. Development web deployment and the Windows development build depend on
-that job. `web-dev.yml`, `web-production.yml`, `desktop-dev.yml`, and
-`desktop-production.yml` are reusable workflows called by `ci.yml`; development
-runs on `public` pushes, desktop development also validates pull requests, and
-production runs on stable version tags. The Windows development job runs Rust
-formatting and native tests before building its executable. Stable tag releases
-validate release metadata and build production artifacts without rerunning these
-suites or compiling full-LTO test binaries; validate the commit in branch CI first.
+CI runs tooling, unit, integration and browser checks in parallel. The required
+**Checks** job passes only when every suite passes. Vitest runs under Node 24,
+including when invoked by Bun; `structuredClone(File)` then preserves file
+metadata in fake IndexedDB. Real Chromium checks still cover cache migration,
+conversation storage, private messaging and audio playback.
+
+Development web deployment and the Windows development build both require
+**Checks**. On `public` pushes, CI compares with the last successful push run
+so that a canceled or failed run cannot lose a build. Web or shared code changes
+build both previews, native-only changes build Windows, and docs, marketing or
+signaling-only changes do not rebuild the app previews. Without a usable baseline,
+or when **CI** is run manually on `public`, both previews build. Pull requests run the parallel check
+suites without building with the private native SDK. The Windows development
+job runs Rust formatting and native tests before building its executable.
+Stable tag releases validate release metadata and build production artifacts
+without rerunning these suites or compiling full-LTO test binaries; validate
+the commit in branch CI first.
 The development drag/drop check runs the exact test executable reported by
 Cargo's build metadata, without starting another Cargo build.
 

@@ -22,7 +22,6 @@ jobs:
       VITE_SHARE_URL: ${{ vars.VITE_SHARE_URL || 'https://dev.webl.ink' }}
       VITE_WEBSOCKET_URL: ${{ vars.VITE_WEBSOCKET_URL }}
       WEBLINK_STUN_SERVERS: ${{ vars.WEBLINK_STUN_SERVERS }}
-      VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
       # Keep native media optimized, but avoid the release profile's expensive fat LTO.
       # Tests and the executable share one dependency build within this job.
       CARGO_PROFILE_RELEASE_LTO: "off"
@@ -34,13 +33,15 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/workspace-install
         with:
-          bun-version: 1.4.2
+          scope: desktop
       - name: Check native test runner
         run: bun test ./scripts/test/desktop-tests.test.mjs
       - name: Install Rust
         run: rustup toolchain install
+      # Shared TypeScript checks already passed in the caller's Checks job.
+      - run: cargo fmt --all --check
       # Exercise the socket fixture before paying for the Tauri/native build.
       - name: Check loopback HTTP test fixture
         run: |
@@ -59,14 +60,14 @@ jobs:
       - uses: ./.github/actions/private-sdk
         with:
           ssh-key: ${{ secrets.NATIVE_SDK_READ_KEY }}
-      - run: bun install --frozen-lockfile
-      - name: Verify desktop build configuration
-        run: bun apps/web/scripts/check-build-env.ts desktop
-      # Shared TypeScript checks and tests already passed in the caller's Checks job.
-      - run: cargo fmt --all --check
       # Production-mode tests embed the frontend and use the CLI's Cargo features.
       - name: Build desktop frontend
-        run: bun run --cwd apps/web build:desktop
+        env:
+          VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
+        run: |
+          bun apps/web/scripts/check-build-env.ts desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run --cwd apps/web build:desktop
       - name: Run native tests
         id: native-tests
         run: bun scripts/desktop-tests.mjs
