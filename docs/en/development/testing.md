@@ -90,19 +90,25 @@ including when invoked by Bun; `structuredClone(File)` then preserves file
 metadata in fake IndexedDB. Real Chromium checks still cover cache migration,
 conversation storage, private messaging and audio playback.
 
-Development web deployment and the Windows development build both require
-**Checks**. On `public` pushes, CI compares with the last successful push run
-so that a canceled or failed run cannot lose a build. Web or shared code changes
-build both previews, native-only changes build Windows, and docs, marketing or
-signaling-only changes do not rebuild the app previews. Without a usable baseline,
-or when **CI** is run manually on `public`, both previews build. Pull requests run the parallel check
-suites without building with the private native SDK. The Windows development
-job runs Rust formatting and native tests before building its executable.
+On `public` pushes, CI compares with the last successful push run so that a
+canceled or failed run cannot lose a build. Web or shared code changes build both
+previews, native-only changes build Windows, and docs, marketing or signaling-only
+changes do not rebuild the app previews. Without a usable baseline, or when
+**CI** is run manually on `public`, both previews build. Pull requests run the
+parallel check suites without building with the private native SDK.
+
+Selected preview builds start without waiting for **Checks**. Rust formatting,
+native tests, and the native drag/drop check run separately from the Windows
+executable build. The drag/drop check reuses the test executable reported by
+Cargo without starting another build. Web deployment requires a successful
+Web build and **Checks**. Uploading the tested `weblink-windows-x64` artifact
+also requires a successful Windows build and native tests. Candidate artifacts
+are visible in Actions and expire after seven days. If a candidate has expired,
+rerun all jobs, not just the failed deployment or upload.
+
 Stable tag releases validate release metadata and build production artifacts
 without rerunning these suites or compiling full-LTO test binaries; validate
 the commit in branch CI first.
-The development drag/drop check runs the exact test executable reported by
-Cargo's build metadata, without starting another Cargo build.
 
 For local iteration, run the affected tests first and use CI for the complete
 cross-platform checks. Re-run unchanged layers only when failures or changes

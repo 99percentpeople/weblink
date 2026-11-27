@@ -33,7 +33,9 @@ cargo test --workspace --locked
 bun run build:desktop --bundles nsis
 ```
 
-NSIS 命令应在 Windows 上执行。只构建宿主程序而不生成安装器时，使用 `bun run build:desktop --no-bundle`。桌面前端输出至 `apps/desktop/dist`，Rust 二进制和安装器输出至根 `target/`。打包后的桌面页面使用安全源，非 loopback 信令端点必须使用 `wss://`；打包版本仅允许 loopback 端点使用 `ws://`。桌面模式下 Vite 也读取 `apps/web/.env.local`，因此其中的局域网开发端点必须通过构建环境中的 `VITE_WEBSOCKET_URL` 或 `apps/web/.env.desktop.local` 覆盖。构建会在生成可执行文件前拒绝不兼容端点。`bun run dev:desktop` 仍支持普通 WebSocket 开发服务，无需更改打包 WebView 的安全设置。CI 只运行一次共享 Web/桌面 TypeScript 检查和测试；之后 `desktop-dev.yml` 使用相同 release profile 和 `tauri/custom-protocol` feature 运行 Rust 测试及 `--no-bundle` 构建。开发工作流在运行 Rust 测试前构建前端，生产工作流在打包前构建前端；两者均跳过 Tauri 中重复的前端构建钩子。本地普通构建保留前端构建钩子。开发 CI 禁用 LTO，使用 16 个 codegen unit 以减少编译和缓存开销。`weblink-windows-x64` 产物包含 `weblink-desktop.exe`，目标机器需要安装 WebView2。跨 runner 仅缓存公开 Bun 和 Cargo 注册表下载。
+NSIS 命令应在 Windows 上执行。只构建宿主程序而不生成安装器时，使用 `bun run build:desktop --no-bundle`。桌面前端输出至 `apps/desktop/dist`，Rust 二进制和安装器输出至根 `target/`。打包后的桌面页面使用安全源，非 loopback 信令端点必须使用 `wss://`；打包版本仅允许 loopback 端点使用 `ws://`。桌面模式下 Vite 也读取 `apps/web/.env.local`，因此其中的局域网开发端点必须通过构建环境中的 `VITE_WEBSOCKET_URL` 或 `apps/web/.env.desktop.local` 覆盖。构建会在生成可执行文件前拒绝不兼容端点。`bun run dev:desktop` 仍支持普通 WebSocket 开发服务，无需更改打包 WebView 的安全设置。
+
+CI 只运行一次共享 Web/桌面 TypeScript 检查和测试。开发 CI 在两台 Windows runner 上并行运行 Rust 测试和 `--no-bundle` 构建。两者使用相同的 release profile 和 `tauri/custom-protocol`，分别构建各自内嵌的前端。生产 CI 在打包前构建前端。CI 跳过 Tauri 中重复的前端构建钩子，本地普通构建保留它。开发 CI 禁用 LTO，使用 16 个 codegen unit。并行任务不复用 Rust 编译产物，跨 runner 仅缓存公开 Bun 和 Cargo 注册表下载。共享检查、原生测试和 Windows 编译均通过后，`weblink-windows-x64` 产物才会上传；它包含 `weblink-desktop.exe`，目标机器需要安装 WebView2。
 
 若选择针对体积优化的 Windows x64 构建，先安装固定版本的 nightly 工具链及标准库源码，再执行体积优化构建命令：
 

@@ -37,7 +37,7 @@ export function previewTargets(paths) {
     ) {
       targets.desktop = true;
     } else if (
-      /^\.github\/workflows\/web-(?:dev|production)\.yml$/.test(
+      /^\.github\/workflows\/web-(?:dev(?:-build)?|production)\.yml$/.test(
         path,
       )
     ) {

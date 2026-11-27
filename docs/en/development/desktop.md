@@ -96,15 +96,16 @@ endpoint there must be overridden by `VITE_WEBSOCKET_URL` in the build environme
 or `apps/web/.env.desktop.local`. The build rejects incompatible endpoints before
 producing an executable. `bun run dev:desktop` continues to support plain WebSocket
 development servers without changing packaged WebView security settings.
-CI runs shared web/desktop TypeScript checks and tests once. `desktop-dev.yml`
-then runs Rust tests and a `--no-bundle` build in the same release profile and
-with the same `tauri/custom-protocol` feature. Development CI builds the
-frontend before Rust tests, and production CI builds it before packaging. Both
-skip Tauri's duplicate frontend build hook. Normal local builds retain it. Dev CI disables
-LTO and uses 16 codegen units to reduce compilation and cache overhead.
-Its `weblink-windows-x64` artifact contains `weblink-desktop.exe`; the target
-machine needs WebView2 installed. Only public Bun and Cargo registry downloads
-are cached across runners.
+CI runs shared web/desktop TypeScript checks and tests once. Development CI
+runs Rust tests and the `--no-bundle` build on separate Windows runners in
+parallel. Both use the same release profile and `tauri/custom-protocol`; each
+builds the frontend it embeds. Production CI builds the frontend before
+packaging. CI skips Tauri's duplicate frontend build hook; local builds retain
+it. Dev CI disables LTO and uses 16 codegen units. Parallel jobs do not reuse
+compiled Rust dependencies, and only public Bun and Cargo registry downloads
+are cached across runners. After the checks, native tests, and executable build
+pass, `weblink-windows-x64` contains `weblink-desktop.exe`. The target machine
+needs WebView2 installed.
 
 For an opt-in Windows x64 build optimized for size, install the pinned nightly
 toolchain and its standard-library sources, then use the size build command:

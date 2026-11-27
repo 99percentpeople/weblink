@@ -1,0 +1,53 @@
+name: Build Web development bundle
+
+on:
+  workflow_call:
+    outputs:
+      artifact-id:
+        description: Candidate Web preview bundle artifact ID
+        value: ${{ jobs.build.outputs.artifact-id }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Web development bundle
+    if: >-
+      github.repository == '99percentpeople/weblink' &&
+      github.ref == 'refs/heads/public' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: Preview
+    outputs:
+      artifact-id: ${{ steps.bundle.outputs.artifact-id }}
+    env:
+      VITE_WEBSOCKET_URL: ${{ vars.VITE_WEBSOCKET_URL }}
+      WEBLINK_STUN_SERVERS: ${{ vars.WEBLINK_STUN_SERVERS }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: ./.github/actions/workspace-install
+        with:
+          scope: web
+      - name: Build development channel
+        env:
+          VITE_TURN_SERVERS: ${{ secrets.VITE_TURN_SERVERS }}
+        run: |
+          bun apps/web/scripts/check-build-env.ts dev
+          bun run build:dev
+      - uses: actions/upload-artifact@v7
+        id: bundle
+        with:
+          name: weblink-web-dev-candidate-${{ github.run_attempt }}
+          path: apps/web/dist
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true

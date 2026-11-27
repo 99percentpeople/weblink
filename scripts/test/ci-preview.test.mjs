@@ -40,13 +40,12 @@ test("native and deployment-only changes build the corresponding preview", () =>
       desktop: true,
     },
   );
-  assert.deepEqual(
-    previewTargets([".github/workflows/web-dev.yml"]),
-    {
-      web: true,
-      desktop: false,
-    },
-  );
+  for (const file of ["web-dev.yml", "web-dev-build.yml"]) {
+    assert.deepEqual(
+      previewTargets([`.github/workflows/${file}`]),
+      { web: true, desktop: false },
+    );
+  }
   assert.deepEqual(
     previewTargets([
       "Cargo.lock",

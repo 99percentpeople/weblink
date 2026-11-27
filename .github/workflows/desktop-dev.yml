@@ -2,6 +2,15 @@ name: Desktop development
 
 on:
   workflow_call:
+    inputs:
+      phase:
+        description: Run native tests or compile the preview executable
+        type: string
+        required: true
+    outputs:
+      artifact-id:
+        description: Candidate executable artifact ID (build phase only)
+        value: ${{ jobs.windows.outputs.artifact-id }}
 
 permissions:
   contents: read
@@ -9,7 +18,9 @@ permissions:
 jobs:
   windows:
     name: Windows desktop
+    # PRs, including forks, must not run jobs with the private SDK.
     if: >-
+      (inputs.phase == 'test' || inputs.phase == 'build') &&
       github.repository == '99percentpeople/weblink' &&
       github.ref == 'refs/heads/public' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
@@ -17,13 +28,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     environment: Preview
+    outputs:
+      artifact-id: ${{ steps.executable.outputs.artifact-id }}
     env:
       WEBLINK_BUILD_CHANNEL: dev
       VITE_SHARE_URL: ${{ vars.VITE_SHARE_URL || 'https://dev.webl.ink' }}
       VITE_WEBSOCKET_URL: ${{ vars.VITE_WEBSOCKET_URL }}
       WEBLINK_STUN_SERVERS: ${{ vars.WEBLINK_STUN_SERVERS }}
       # Keep native media optimized, but avoid the release profile's expensive fat LTO.
-      # Tests and the executable share one dependency build within this job.
       CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       CARGO_PROFILE_RELEASE_DEBUG: "0"
@@ -37,13 +49,16 @@ jobs:
         with:
           scope: desktop
       - name: Check native test runner
+        if: inputs.phase == 'test'
         run: bun test ./scripts/test/desktop-tests.test.mjs
       - name: Install Rust
         run: rustup toolchain install
-      # Shared TypeScript checks already passed in the caller's Checks job.
-      - run: cargo fmt --all --check
-      # Exercise the socket fixture before paying for the Tauri/native build.
+      - name: Check Rust formatting
+        if: inputs.phase == 'test'
+        run: cargo fmt --all --check
+      # Exercise the socket fixture before paying for the Tauri/native test build.
       - name: Check loopback HTTP test fixture
+        if: inputs.phase == 'test'
         run: |
           rustc --edition=2021 --test apps/desktop/src-tauri/src/updates/test_http.rs -o "$env:RUNNER_TEMP/weblink-http-tests.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -70,17 +85,23 @@ jobs:
           bun run --cwd apps/web build:desktop
       - name: Run native tests
         id: native-tests
+        if: inputs.phase == 'test'
         run: bun scripts/desktop-tests.mjs
       - name: Verify native file hover and drop lifecycle
+        if: inputs.phase == 'test'
         working-directory: apps/desktop/src-tauri
         env:
           DESKTOP_TEST_BINARY: ${{ steps.native-tests.outputs.desktop-test-binary }}
         # Run the exact artifact above without invoking Cargo/build scripts again.
         run: "& $env:DESKTOP_TEST_BINARY file_drop::windows::tests::real_ole_drop_delivers_files_without_clipboard_changes --exact --ignored --test-threads=1"
       - name: Build Windows executable
+        if: inputs.phase == 'build'
         run: bun run build:desktop --no-bundle --config src-tauri/tauri.ci.conf.json
       - uses: actions/upload-artifact@v7
+        id: executable
+        if: inputs.phase == 'build'
         with:
-          name: weblink-windows-x64
+          name: weblink-windows-x64-candidate-${{ github.run_attempt }}
           path: target/release/weblink-desktop.exe
           if-no-files-found: error
+          retention-days: 7

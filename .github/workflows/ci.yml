@@ -56,7 +56,7 @@ jobs:
         if: matrix.suite == 'tooling'
         run: |
           bun run --cwd apps/desktop test
-          bun test ./scripts/test/private-sdk-pin.test.mjs
+          bun test ./scripts/test/private-sdk-pin.test.mjs ./scripts/test/ci-workflow.test.mjs
           node --test scripts/test/ci-preview.test.mjs
 
       - name: Run unit tests
@@ -133,31 +133,65 @@ jobs:
       # This validator uses only built-ins; no workspace install is needed.
       - run: bun scripts/release-metadata.mjs "$GITHUB_REF_NAME"
 
-  desktop-dev:
-    name: Desktop development build
-    needs: [checks, preview-plan]
-    # Private SDK access is reserved for reviewed code on the official branch.
-    # PRs (including forks) retain Web/TypeScript checks without SDK credentials.
-    if: >-
-      needs.preview-plan.outputs.desktop == 'true' &&
-      github.repository == '99percentpeople/weblink' &&
-      github.ref == 'refs/heads/public' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      github.event.deleted != true
+  # Start each build as soon as the trusted preview plan selects it.
+  web-dev-build:
+    name: Build Web preview
+    needs: preview-plan
+    if: needs.preview-plan.outputs.web == 'true'
+    uses: ./.github/workflows/web-dev-build.yml
+    secrets: inherit
+
+  desktop-dev-tests:
+    name: Test Windows desktop
+    needs: preview-plan
+    if: needs.preview-plan.outputs.desktop == 'true'
     uses: ./.github/workflows/desktop-dev.yml
+    with:
+      phase: test
+    secrets: inherit
+
+  desktop-dev-build:
+    name: Build Windows desktop
+    needs: preview-plan
+    if: needs.preview-plan.outputs.desktop == 'true'
+    uses: ./.github/workflows/desktop-dev.yml
+    with:
+      phase: build
     secrets: inherit
 
   deploy-dev:
     name: Deploy development site
-    needs: [checks, preview-plan]
-    if: >-
-      needs.preview-plan.outputs.web == 'true' &&
-      github.repository == '99percentpeople/weblink' &&
-      github.ref == 'refs/heads/public' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      github.event.deleted != true
+    needs: [checks, web-dev-build]
+    if: needs.checks.result == 'success' && needs.web-dev-build.result == 'success'
     uses: ./.github/workflows/web-dev.yml
+    with:
+      artifact-id: ${{ needs.web-dev-build.outputs.artifact-id }}
     secrets: inherit
+
+  publish-desktop-dev:
+    name: Publish tested Windows preview
+    needs: [checks, desktop-dev-tests, desktop-dev-build]
+    if: >-
+      needs.checks.result == 'success' &&
+      needs.desktop-dev-tests.result == 'success' &&
+      needs.desktop-dev-build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the executable artifact from this build
+        env:
+          ARTIFACT_ID: ${{ needs.desktop-dev-build.outputs.artifact-id }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.desktop-dev-build.outputs.artifact-id }}
+          path: windows-preview
+      - uses: actions/upload-artifact@v7
+        with:
+          name: weblink-windows-x64
+          path: windows-preview/weblink-desktop.exe
+          if-no-files-found: error
+          overwrite: true
 
   deploy-production:
     name: Deploy production release
