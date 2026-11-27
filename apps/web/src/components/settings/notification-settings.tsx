@@ -1,7 +1,10 @@
 import { SettingSection } from "./setting-layout";
 import { SettingSwitch } from "./setting-controls";
 import { For, Show } from "solid-js";
-import { BellRing, LoaderCircle } from "lucide-solid";
+import {
+  BellRing,
+  LoaderCircle,
+} from "@/components/lucide-icons";
 import { useAppState } from "@/libs/state/app-state-context";
 import { platform } from "@/libs/platform/runtime";
 import { appState } from "@/libs/state/app-state";

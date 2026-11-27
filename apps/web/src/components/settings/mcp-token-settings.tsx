@@ -4,7 +4,11 @@ import {
   createMemo,
   createSignal,
 } from "solid-js";
-import { Plus, Settings2, Trash2 } from "lucide-solid";
+import {
+  Plus,
+  Settings2,
+  Trash2,
+} from "@/components/lucide-icons";
 import type { AutomationRuntime } from "@/libs/state/create-automation";
 import type { McpTokenSummary } from "@weblink/platform";
 import { Button } from "@/components/ui/button";

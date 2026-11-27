@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { RotateCw } from "lucide-solid";
+import { RotateCw } from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";

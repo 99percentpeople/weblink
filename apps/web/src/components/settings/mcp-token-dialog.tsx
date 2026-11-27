@@ -8,7 +8,7 @@ import {
 import type { AutomationRuntime } from "@/libs/state/create-automation";
 import type { McpTokenSummary } from "@weblink/platform";
 import { Button } from "@/components/ui/button";
-import { Copy, RotateCcw } from "lucide-solid";
+import { Copy, RotateCcw } from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { copyText } from "@/libs/utils/copy-text";
 import {

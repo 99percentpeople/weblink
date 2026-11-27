@@ -36,7 +36,7 @@ import {
   ShieldAlert,
   Users,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { AccountMenu } from "@/components/app/account-menu";
 import { NotificationPermissionButton } from "@/components/app/notification-permission-button";
 import { useRoomActions } from "@/libs/state/room-actions-context";

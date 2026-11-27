@@ -1,5 +1,8 @@
 import { Show } from "solid-js";
-import { ChevronDown, ChevronUp } from "lucide-solid";
+import {
+  ChevronDown,
+  ChevronUp,
+} from "@/components/lucide-icons";
 
 /** Shared by the thumbnail rail and the collapsed toolbar dock. */
 export function MeetingCollapseButton(props: {

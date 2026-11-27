@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-solid";
+import { ChevronLeft } from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 

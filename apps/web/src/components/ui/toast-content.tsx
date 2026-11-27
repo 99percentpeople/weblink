@@ -4,7 +4,7 @@ import {
   type JSX,
   type ParentProps,
 } from "solid-js";
-import { X } from "lucide-solid";
+import { X } from "@/components/lucide-icons";
 import { cn } from "@/libs/cn";
 
 type ToastContentProps = Omit<

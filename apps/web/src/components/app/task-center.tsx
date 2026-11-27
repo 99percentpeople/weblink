@@ -1,5 +1,5 @@
 import { onCleanup, onMount, Show } from "solid-js";
-import { ListTodo } from "lucide-solid";
+import { ListTodo } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { useAppState } from "@/libs/state/app-state-context";
 import { createDialog } from "@/components/dialogs/dialog";

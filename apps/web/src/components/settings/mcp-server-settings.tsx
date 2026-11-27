@@ -13,7 +13,7 @@ import {
   type McpServerConfig,
 } from "@weblink/platform";
 import { Button } from "@/components/ui/button";
-import { RotateCcw } from "lucide-solid";
+import { RotateCcw } from "@/components/lucide-icons";
 import {
   SettingBlock,
   SettingHeading,

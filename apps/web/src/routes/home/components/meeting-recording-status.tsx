@@ -1,5 +1,5 @@
 import { Match, Show, Switch } from "solid-js";
-import { LoaderCircle, X } from "lucide-solid";
+import { LoaderCircle, X } from "@/components/lucide-icons";
 import {
   IconPause,
   IconPlayArrow,

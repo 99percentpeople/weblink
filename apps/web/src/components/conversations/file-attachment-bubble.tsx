@@ -6,7 +6,11 @@ import {
   Show,
   type JSX,
 } from "solid-js";
-import { Download, Eye, ExternalLink } from "lucide-solid";
+import {
+  Download,
+  Eye,
+  ExternalLink,
+} from "@/components/lucide-icons";
 import { IconFile } from "@/components/icon-file";
 import { createPreviewDialog } from "@/components/dialogs/preview-dialog";
 import { fileSaveAction } from "@/libs/utils/file-save-action";

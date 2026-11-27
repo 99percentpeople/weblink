@@ -1,5 +1,5 @@
 import * as Dialog from "@kobalte/core/dialog";
-import { MonitorUp } from "lucide-solid";
+import { MonitorUp } from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { useRoomActions } from "@/libs/state/room-actions-context";
 import { useAppState } from "@/libs/state/app-state-context";

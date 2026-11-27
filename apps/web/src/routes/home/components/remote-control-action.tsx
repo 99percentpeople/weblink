@@ -6,7 +6,11 @@ import {
   Show,
   type Accessor,
 } from "solid-js";
-import { MousePointer2, Square, X } from "lucide-solid";
+import {
+  MousePointer2,
+  Square,
+  X,
+} from "@/components/lucide-icons";
 import { sessionService } from "@/libs/application/session-service";
 import type {
   RemotePointer,

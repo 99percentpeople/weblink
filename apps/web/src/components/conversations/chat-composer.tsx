@@ -28,7 +28,7 @@ import { t } from "@/i18n";
 import { toast } from "solid-sonner";
 
 import type { FileSource } from "@/libs/domain/file";
-import { Library } from "lucide-solid";
+import { Library } from "@/components/lucide-icons";
 import { preload } from "@/libs/utils/preload";
 const pickerLoader = preload(
   () => import("@/components/files/file-picker-dialog"),

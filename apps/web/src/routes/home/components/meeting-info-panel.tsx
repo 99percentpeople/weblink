@@ -9,7 +9,7 @@ import {
   ChevronRight,
   Settings,
   Users,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { appState } from "@/libs/state/app-state";

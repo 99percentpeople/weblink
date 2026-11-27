@@ -6,7 +6,10 @@ import {
   Show,
   untrack,
 } from "solid-js";
-import { Keyboard, KeyboardOff } from "lucide-solid";
+import {
+  Keyboard,
+  KeyboardOff,
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { t } from "@/i18n";
 import { appState } from "@/libs/state/app-state";

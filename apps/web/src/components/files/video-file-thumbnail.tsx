@@ -6,7 +6,7 @@ import {
   onMount,
   Show,
 } from "solid-js";
-import { Play, Video } from "lucide-solid";
+import { Play, Video } from "@/components/lucide-icons";
 import { videoThumbnail } from "@/libs/utils/video-thumbnail";
 
 export function VideoFileThumbnail(props: {

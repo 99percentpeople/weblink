@@ -1,6 +1,6 @@
 import { Show, type JSX } from "solid-js";
 import { A } from "@solidjs/router";
-import { ChevronLeft } from "lucide-solid";
+import { ChevronLeft } from "@/components/lucide-icons";
 import {
   Avatar,
   AvatarFallback,

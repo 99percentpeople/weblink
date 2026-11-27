@@ -13,7 +13,10 @@ import {
   useContext,
   type ParentProps,
 } from "solid-js";
-import { ChevronRight, Ellipsis } from "lucide-solid";
+import {
+  ChevronRight,
+  Ellipsis,
+} from "@/components/lucide-icons";
 import { Portal } from "solid-js/web";
 import { t } from "@/i18n";
 import { createFloatingTileActions } from "./create-floating-tile-actions";

@@ -1,5 +1,10 @@
 import { createSignal, For } from "solid-js";
-import { Plus, Check, Trash2, Tags } from "lucide-solid";
+import {
+  Plus,
+  Check,
+  Trash2,
+  Tags,
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

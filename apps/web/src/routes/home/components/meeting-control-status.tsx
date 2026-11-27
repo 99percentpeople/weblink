@@ -1,7 +1,7 @@
 import { shortcutLabel } from "@/libs/domain/keyboard-shortcut";
 import { defaultRemoteKeyboardOptions } from "@/libs/domain/remote-control/keyboard-options";
 import { createSignal, Show, type JSX } from "solid-js";
-import { LoaderCircle, X } from "lucide-solid";
+import { LoaderCircle, X } from "@/components/lucide-icons";
 import { ControlIndicatorIcon } from "@/components/common/control-indicator";
 import { IconStop } from "@/components/icons";
 import { t } from "@/i18n";

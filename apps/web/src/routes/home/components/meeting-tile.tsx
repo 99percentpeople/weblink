@@ -42,7 +42,7 @@ import {
   Volume2,
   VolumeX,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import {
   IconPause,
   IconPlayArrow,

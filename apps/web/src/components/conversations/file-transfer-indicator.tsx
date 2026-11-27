@@ -6,7 +6,7 @@ import {
   Pause,
   Play,
   Square,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { ProgressCircle } from "@/components/ui/progress-circle";
 import { formatBtyeSize } from "@/libs/utils/format-filesize";

@@ -49,7 +49,7 @@ import { appState } from "@/libs/state/app-state";
 import { createSessionDiagnostics } from "@/libs/hooks/session-diagnostics";
 import { formatBtyeSize } from "@/libs/utils/format-filesize";
 import { resetClientConfig } from "@/options";
-import { RotateCcw } from "lucide-solid";
+import { RotateCcw } from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 
 export type ClientInfoTab = ClientInfoDialogTab;

@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-solid";
+import { MessageCircle } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 
 export function ChatEmptyState() {

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { Monitor } from "lucide-solid";
+import { Monitor } from "@/components/lucide-icons";
 import { Badge } from "@/components/ui/badge";
 import { ControlIndicatorIcon } from "@/components/common/control-indicator";
 import {

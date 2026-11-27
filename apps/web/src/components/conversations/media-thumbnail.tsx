@@ -4,7 +4,7 @@ import {
   onCleanup,
   Show,
 } from "solid-js";
-import { Play } from "lucide-solid";
+import { Play } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import {
   mediaHash,

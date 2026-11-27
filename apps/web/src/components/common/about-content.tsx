@@ -5,7 +5,7 @@ import {
   Github,
   History,
   MessageSquare,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { Brand } from "./brand";
 import { Button } from "@/components/ui/button";

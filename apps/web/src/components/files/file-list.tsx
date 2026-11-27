@@ -14,7 +14,7 @@ import {
   Video,
   Music,
   FileText,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import {
   Checkbox,
   CheckboxControl,

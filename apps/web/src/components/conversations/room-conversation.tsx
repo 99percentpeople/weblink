@@ -2,7 +2,7 @@ import { layoutScroll } from "@/components/ui/motion-layout";
 import { createMemo, Show } from "solid-js";
 import { A, useLocation } from "@solidjs/router";
 import { ConversationHeader } from "./conversation-header";
-import { Users, Video } from "lucide-solid";
+import { Users, Video } from "@/components/lucide-icons";
 import { createRoomInfoDialog } from "@/components/dialogs/room-info-dialog";
 import { IconSettings } from "@/components/icons";
 import { Button } from "@/components/ui/button";

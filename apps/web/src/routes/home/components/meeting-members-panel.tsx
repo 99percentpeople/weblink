@@ -6,7 +6,7 @@ import {
   PinOff,
   Volume2,
   VolumeX,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { ClientAvatar } from "@/components/common/client-avatar";
 import { t } from "@/i18n";
 import { useMeetingMedia } from "@/libs/state/meeting-media-context";

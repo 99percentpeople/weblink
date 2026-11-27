@@ -1,5 +1,8 @@
 import { Show } from "solid-js";
-import { Download, RefreshCw } from "lucide-solid";
+import {
+  Download,
+  RefreshCw,
+} from "@/components/lucide-icons";
 import type { AppUpdates } from "@/libs/state/create-app-updates";
 import { useAppState } from "@/libs/state/app-state-context";
 import { appState } from "@/libs/state/app-state";

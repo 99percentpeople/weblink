@@ -1,5 +1,9 @@
 import { Show } from "solid-js";
-import { MonitorUp, Volume2, VolumeX } from "lucide-solid";
+import {
+  MonitorUp,
+  Volume2,
+  VolumeX,
+} from "@/components/lucide-icons";
 import { IconStop } from "@/components/icons";
 import { t } from "@/i18n";
 import { MeetingStatusLabel } from "./meeting-status-label";

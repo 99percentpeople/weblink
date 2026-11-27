@@ -2,7 +2,7 @@ import { IconCheck, IconInfo } from "@/components/icons";
 import { cn } from "@/libs/cn";
 import { t } from "@/i18n";
 import { useColorMode } from "@kobalte/core";
-import { X } from "lucide-solid";
+import { X } from "@/components/lucide-icons";
 import IconError from "@material-symbols/svg-400/outlined/error.svg?component-solid";
 import IconWarning from "@material-symbols/svg-400/outlined/warning.svg?component-solid";
 import type {

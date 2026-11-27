@@ -2,7 +2,7 @@ import {
   ArrowUpRight,
   GripHorizontal,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { Motion } from "@/components/ui/motion";
 

@@ -12,7 +12,7 @@ import {
   Copy,
   GripVertical,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";

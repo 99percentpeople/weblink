@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { MessageSquare } from "lucide-solid";
+import { MessageSquare } from "@/components/lucide-icons";
 import { ConversationSidebar } from "@/components/conversations/conversation-sidebar";
 import { ConversationView } from "@/components/conversations/conversation-view";
 import { SidebarBrowser } from "@/components/common/sidebar-browser";

@@ -5,7 +5,7 @@ import {
   LockKeyhole,
   Plus,
   Trash2,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { resolvedLocale } from "@/libs/state/app-locale";

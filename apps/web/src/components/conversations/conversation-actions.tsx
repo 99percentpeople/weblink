@@ -1,5 +1,5 @@
 import { createSignal, Show } from "solid-js";
-import { Eraser, Trash2 } from "lucide-solid";
+import { Eraser, Trash2 } from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import {
   createClearConversationDialog,

@@ -6,7 +6,7 @@ import {
   type JSX,
 } from "solid-js";
 import { toast } from "solid-sonner";
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@/components/lucide-icons";
 import { ToastButton } from "./toast-content";
 import {
   DropdownMenu,

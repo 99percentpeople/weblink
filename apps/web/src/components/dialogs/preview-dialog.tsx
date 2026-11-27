@@ -1,6 +1,6 @@
 import type { StoredFile } from "@weblink/platform";
 import { createFileUrl } from "@/libs/hooks/create-file-url";
-import { LoaderCircle } from "lucide-solid";
+import { LoaderCircle } from "@/components/lucide-icons";
 import { createDialog } from "@/components/dialogs/dialog";
 import { t } from "@/i18n";
 import {

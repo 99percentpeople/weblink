@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { MousePointer2 } from "lucide-solid";
+import { MousePointer2 } from "@/components/lucide-icons";
 import type { NativeControlStatus } from "@weblink/platform";
 import { AutomationPointerIcon } from "./automation-pointer-icon";
 

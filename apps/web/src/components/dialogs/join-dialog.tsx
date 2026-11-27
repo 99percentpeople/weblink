@@ -50,7 +50,7 @@ import { getRoomJoinHistory } from "@/libs/application/messaging/room-join-histo
 import { messageStores } from "@/libs/application/messaging/message-store";
 import { getRoomNamespace } from "@/libs/application/room-identity";
 import { RoomJoinHistoryList } from "./room-join-history-list";
-import { ArrowLeft } from "lucide-solid";
+import { ArrowLeft } from "@/components/lucide-icons";
 
 export const createRoomDialog = () => {
   const rooms = createMemo(() =>

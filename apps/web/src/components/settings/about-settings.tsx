@@ -6,7 +6,10 @@ import {
 } from "./setting-layout";
 import { createSignal, Show } from "solid-js";
 import { reconcile } from "solid-js/store";
-import { Eraser, RotateCcw } from "lucide-solid";
+import {
+  Eraser,
+  RotateCcw,
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { AboutContent } from "@/components/common/about-content";
 import { Spinner } from "@/components/common/spinner";

@@ -26,6 +26,8 @@ Git 子模块固定服务器源码版本，并保留独立发布工作流。工�
 
 CI 按平台、Bun 版本、安装范围和锁文件缓存公开依赖下载。每次仍按锁文件执行安装，不恢复 `node_modules`。Web、桌面、文档和营销站构建只安装所需工作区；Bun 版本从根目录 `packageManager` 读取。缓存不包含私有 SDK、构建产物或部署凭据。
 
+应用界面从 `@/components/lucide-icons` 导入共用图标。新增图标时使用 `lucide-solid/icons/<name>` 入口，日期格式化也直接导入所需的 `date-fns` 函数和语言入口，避免 Web 和桌面构建扫描未使用的模块。
+
 ## 同时运行前端和本地信令 {#frontend-and-local-signaling-together}
 
 完成根目录依赖安装与子模块初始化后：

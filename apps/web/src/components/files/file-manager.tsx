@@ -8,7 +8,10 @@ import {
   For,
   Show,
 } from "solid-js";
-import { ChevronDown, Upload } from "lucide-solid";
+import {
+  ChevronDown,
+  Upload,
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

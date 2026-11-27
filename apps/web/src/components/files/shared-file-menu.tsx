@@ -5,7 +5,7 @@ import {
   FolderUp,
   Library,
   Upload,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { Button } from "@/components/ui/button";
 import {

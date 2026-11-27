@@ -56,7 +56,7 @@ vi.mock("@/i18n", () => ({
   t: (key: string, values?: Record<string, unknown>) =>
     key + (values?.name ? `:${values.name}` : ""),
 }));
-vi.mock("lucide-solid", () => {
+vi.mock("@/components/lucide-icons", () => {
   const Icon = () => null;
   return {
     Search: Icon,

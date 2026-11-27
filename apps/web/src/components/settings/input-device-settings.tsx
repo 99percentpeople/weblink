@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { RefreshCw } from "lucide-solid";
+import { RefreshCw } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { useAppState } from "@/libs/state/app-state-context";
 import { Badge } from "@/components/ui/badge";

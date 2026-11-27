@@ -5,7 +5,10 @@ import {
   onMount,
   Show,
 } from "solid-js";
-import { ChevronDown, FolderOpen } from "lucide-solid";
+import {
+  ChevronDown,
+  FolderOpen,
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

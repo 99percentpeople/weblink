@@ -6,7 +6,7 @@ import {
   on,
   type JSX,
 } from "solid-js";
-import { Check, Plus, X } from "lucide-solid";
+import { Check, Plus, X } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

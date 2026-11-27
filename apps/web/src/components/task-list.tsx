@@ -15,7 +15,7 @@ import {
   ListTodo,
   Search,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import {
   FileTransferDetails,
   FileTransferIndicator,

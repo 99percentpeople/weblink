@@ -21,7 +21,7 @@ import {
   Trash2,
   Eraser,
   PanelLeftOpen,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClientAvatar } from "@/components/common/client-avatar";

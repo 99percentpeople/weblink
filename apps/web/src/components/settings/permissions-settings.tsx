@@ -9,7 +9,11 @@ import {
   createMemo,
   createSignal,
 } from "solid-js";
-import { RotateCcw, Settings2, Trash2 } from "lucide-solid";
+import {
+  RotateCcw,
+  Settings2,
+  Trash2,
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { appState } from "@/libs/state/app-state";
 import { useAppState } from "@/libs/state/app-state-context";

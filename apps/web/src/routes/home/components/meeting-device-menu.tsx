@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   Volume2,
   X,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { cn } from "@/libs/cn";
 import { platform } from "@/libs/platform/runtime";

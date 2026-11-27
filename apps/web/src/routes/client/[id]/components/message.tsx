@@ -58,7 +58,10 @@ import {
   fileSaveAction,
   revealFile,
 } from "@/libs/utils/file-save-action";
-import { FolderOpen, Info } from "lucide-solid";
+import {
+  FolderOpen,
+  Info,
+} from "@/components/lucide-icons";
 import { canShareFile } from "@/libs/utils/can-share";
 import { MessageSenderAvatar } from "@/components/conversations/message-sender-avatar";
 import { TextMessageContent } from "@/components/conversations/text-message-content";

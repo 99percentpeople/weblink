@@ -1,7 +1,7 @@
 import type { StoredFile } from "@weblink/platform";
 import { showFileOperationError } from "./file-operation-error";
 import { Show } from "solid-js";
-import { X } from "lucide-solid";
+import { X } from "@/components/lucide-icons";
 import { Button } from "@/components/ui/button";
 import {
   Checkbox,

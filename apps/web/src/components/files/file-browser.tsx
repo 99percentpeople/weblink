@@ -7,7 +7,10 @@ import {
   type Accessor,
   type JSX,
 } from "solid-js";
-import { FolderOpen, LoaderCircle } from "lucide-solid";
+import {
+  FolderOpen,
+  LoaderCircle,
+} from "@/components/lucide-icons";
 import { appState } from "@/libs/state/app-state";
 import {
   libraryFiles,

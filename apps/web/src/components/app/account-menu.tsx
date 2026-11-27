@@ -5,7 +5,7 @@ import {
   ListTodo,
   QrCode,
   Settings,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import {
   Avatar,

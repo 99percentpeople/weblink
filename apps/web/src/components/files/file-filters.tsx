@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { Search } from "lucide-solid";
+import { Search } from "@/components/lucide-icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {

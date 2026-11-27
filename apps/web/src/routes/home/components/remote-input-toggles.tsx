@@ -4,7 +4,7 @@ import {
   onCleanup,
   Show,
 } from "solid-js";
-import { Gamepad2 } from "lucide-solid";
+import { Gamepad2 } from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { appState } from "@/libs/state/app-state";
 import { setAppOptions } from "@/options";

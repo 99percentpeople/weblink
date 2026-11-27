@@ -1,5 +1,8 @@
 import { Show } from "solid-js";
-import { BellRing, LoaderCircle } from "lucide-solid";
+import {
+  BellRing,
+  LoaderCircle,
+} from "@/components/lucide-icons";
 import { toast } from "solid-sonner";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";

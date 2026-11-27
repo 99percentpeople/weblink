@@ -32,7 +32,7 @@ import {
   ScreenShareOff,
   Volume2,
   VolumeX,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { platform } from "@/libs/platform/runtime";
 import type { createMeetingMediaController } from "./meeting-media";

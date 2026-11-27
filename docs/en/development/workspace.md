@@ -49,6 +49,11 @@ Builds for the Web, desktop, docs and marketing site select only the workspaces
 they need. The Bun version comes from root `packageManager`. Private SDK files,
 build outputs and deployment credentials are not included in the cache.
 
+For app UI, import shared Lucide icons from `@/components/lucide-icons`.
+Add new icons using the package's `lucide-solid/icons/<name>` entry points.
+Date formatting uses the named `date-fns` function and locale entry points.
+These imports keep unused modules out of both build graphs.
+
 ## Frontend and local signaling together {#frontend-and-local-signaling-together}
 
 After the root install and submodule initialization:

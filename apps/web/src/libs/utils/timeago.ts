@@ -3,17 +3,16 @@ import {
   DateInit,
 } from "@solid-primitives/date";
 import { Accessor } from "solid-js";
-import { formatRelative, formatDistance } from "date-fns";
-import {
-  enUS,
-  zhCN,
-  zhTW,
-  ja,
-  es,
-  ko,
-  fr,
-  de,
-} from "date-fns/locale";
+import { formatRelative } from "date-fns/formatRelative";
+import { formatDistance } from "date-fns/formatDistance";
+import { enUS } from "date-fns/locale/en-US";
+import { zhCN } from "date-fns/locale/zh-CN";
+import { zhTW } from "date-fns/locale/zh-TW";
+import { ja } from "date-fns/locale/ja";
+import { es } from "date-fns/locale/es";
+import { ko } from "date-fns/locale/ko";
+import { fr } from "date-fns/locale/fr";
+import { de } from "date-fns/locale/de";
 import { t } from "@/i18n";
 import { resolvedLocale } from "@/libs/state/app-locale";
 type MaybeAccessor<T> = T | Accessor<T>;

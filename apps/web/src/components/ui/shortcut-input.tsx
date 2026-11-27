@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-solid";
+import { RotateCcw } from "@/components/lucide-icons";
 import { cn } from "@/libs/cn";
 import {
   createEffect,

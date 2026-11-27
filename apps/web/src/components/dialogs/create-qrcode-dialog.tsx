@@ -5,7 +5,7 @@ import {
   Link,
   LoaderCircle,
   QrCode,
-} from "lucide-solid";
+} from "@/components/lucide-icons";
 import { joinUrl } from "@/components/dialogs/join-dialog";
 import { toast } from "solid-sonner";
 import { createDialog } from "./dialog";

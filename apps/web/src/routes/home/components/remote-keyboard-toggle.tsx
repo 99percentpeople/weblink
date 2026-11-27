@@ -1,5 +1,8 @@
 import { mapArray, Show } from "solid-js";
-import { Keyboard, KeyboardOff } from "lucide-solid";
+import {
+  Keyboard,
+  KeyboardOff,
+} from "@/components/lucide-icons";
 import { t } from "@/i18n";
 import { appState } from "@/libs/state/app-state";
 import { setAppOptions } from "@/options";
