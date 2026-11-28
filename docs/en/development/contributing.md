@@ -29,10 +29,11 @@ bun run test:integration
 bun run build
 ```
 
-The separate `Signaling servers` workflow checks the pinned Bun server and
-Cloudflare Worker using the root workspace install. Run the relevant checks when
-updating a submodule. Do not add deployment credentials to pull
-request workflows. CI must remain usable for contributions from forks.
+The Bun server and Cloudflare Worker test suites run in their own repositories.
+Verify that the relevant server checks pass before updating a submodule pointer.
+The parent's browser messaging check still runs against the pinned Bun server.
+Do not add deployment credentials to pull request workflows. CI must remain
+usable for contributions from forks.
 
 ## Code changes {#code-changes}
 

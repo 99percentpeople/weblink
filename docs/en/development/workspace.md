@@ -198,13 +198,11 @@ Server secrets stay in the server environment, not in the frontend. Root `dev:se
 `dev:worker`, `test:server`, `test:worker` and `build:server` are convenience
 wrappers after the workspace dependencies are installed.
 
-The root **Signaling servers** workflow runs on changes to the gitlinks or
-shared workspace install inputs, and can also be started manually. It checks
-out the pinned commits and installs from the root lockfile before running server
-checks. It does not publish either server; their own repositories retain their
-release workflows.
-Workflows nested inside a
-submodule do not automatically execute as workflows of the parent repository.
+Server tests run in the [Bun server](https://github.com/99percentpeople/weblink-ws-server)
+and [Cloudflare Worker](https://github.com/99percentpeople/weblink-ws-worker)
+repositories, using their standalone lockfiles. The parent does not rerun those
+suites. Its browser messaging check still uses the pinned Bun server to test
+client and server interoperability.
 
 ## Updating a submodule {#updating-a-submodule}
 
@@ -216,8 +214,9 @@ git -C servers/weblink-ws-server switch -c my-server-change
 ```
 
 Test and commit there, then push the branch or merge it through that repository's
-normal process. Once the selected commit is available from the configured remote,
-refresh the workspace lockfile and commit it with the parent pointer:
+normal process. Once the selected commit is available from the configured remote
+and its server checks pass, refresh the workspace lockfile and commit it with the
+parent pointer:
 
 ```sh
 bun install

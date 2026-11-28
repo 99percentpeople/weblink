@@ -23,7 +23,7 @@ bun run test:integration
 bun run build
 ```
 
-独立 `Signaling servers` 工作流使用根工作区安装，检查固定提交的 Bun 服务和 Cloudflare Worker。更新子模块时运行相关检查，不要在 PR 工作流加入部署凭据。CI 必须继续支持来自 fork 的贡献。
+Bun 服务和 Cloudflare Worker 的测试在各自的仓库运行。更新子模块指针前，确认相应的服务器检查通过。父仓库的浏览器私聊检查仍使用固定版本的 Bun 服务。不要在 PR 工作流加入部署凭据。CI 必须继续支持来自 fork 的贡献。
 
 ## 代码变更 {#code-changes}
 

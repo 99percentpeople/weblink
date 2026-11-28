@@ -122,7 +122,7 @@ bun run dev
 
 独立克隆服务器仓库时，在该仓库运行 `bun install --frozen-lockfile`，使用其自己的锁文件，并遵循各服务器的环境示例与部署说明。服务器密钥留在服务器环境中，不放入前端。安装工作区依赖后，根目录的 `dev:server`、`dev:worker`、`test:server`、`test:worker` 和 `build:server` 提供便捷入口。
 
-根 **Signaling servers** 工作流在子模块指针或共享依赖安装配置有变化时运行，也可以手动启动。它检出固定提交，从根锁文件安装依赖后执行服务器检查。发布仍由各自仓库的工作流负责；子模块中的工作流不会自动作为父仓库的工作流运行。
+[Bun 服务器](https://github.com/99percentpeople/weblink-ws-server)和 [Cloudflare Worker](https://github.com/99percentpeople/weblink-ws-worker) 各自在本仓库使用独立锁文件运行测试，父仓库不重复执行这些套件。父仓库的浏览器私聊检查仍使用固定版本的 Bun 服务器，验证客户端与服务端能否互通。
 
 ## 更新子模块 {#updating-a-submodule}
 
@@ -132,7 +132,7 @@ bun run dev
 git -C servers/weblink-ws-server switch -c my-server-change
 ```
 
-在服务器仓库测试并提交，然后推送分支或通过该仓库的正常流程合并。当选定提交已经可以从配置的远端获取后，刷新工作区锁文件，并与父仓库指针一起提交：
+在服务器仓库测试并提交，然后推送分支或通过该仓库的正常流程合并。选定提交已能从配置的远端获取且服务器检查通过后，刷新工作区锁文件，并与父仓库指针一起提交：
 
 ```sh
 bun install
