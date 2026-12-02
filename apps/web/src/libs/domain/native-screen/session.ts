@@ -295,13 +295,14 @@ export class NativeScreenSession {
       revision !== this.capabilitiesRevision
     )
       return;
-    const changed =
-      this.canHostControl() !==
-      (capabilities?.host === true &&
-        this.controlCapabilities?.request === true);
+    const couldHost = this.canHostControl();
     this.localCapabilities = capabilities;
     this.localReady = true;
-    if (changed || this.controlRebindPending)
+    const canHost = this.canHostControl();
+    if (
+      couldHost !== canHost ||
+      (canHost && this.controlRebindPending)
+    )
       this.restartControlSenders();
     this.controlRebindPending = false;
     this.publishSelected();

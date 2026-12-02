@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.9] - 2026-12-02
+
+Weblink 1.3.9 improves Windows screen sharing and reduces interruptions during playback. It also improves meeting audio on mobile browsers and clipboard handling during remote control.
+
+### Screen sharing and meeting playback
+
+- **Fewer stream reloads.** A brief connection drop now gets the full 2.5-second recovery window, even if the app returns to the foreground or receives an online notification. If the connection recovers in time, playback continues on the same video track. Restarting remote control on the sharing device also preserves screen shares for viewers without remote control support.
+- **Recovery before the first frame.** When a Windows receiver gets screen video data but cannot decode the first frame, Weblink retries the stream for that viewer. With automatic codec selection, repeated decoder stalls can trigger a switch to another supported codec. Desktop diagnostics also report native playback errors.
+- **Capture frame rate follows demand.** Windows screen capture follows the highest frame rate needed by viewers, active recordings and visible previews, up to the sender’s configured limit. The hardware encoder can use a fresh frame immediately when its rate matches capture.
+- **Audio after an autoplay block.** If listening is enabled and the browser blocks meeting audio, tapping the page or pressing a key retries playback for the affected audio track.
+
+### Remote control
+
+- **Clipboard updates from the Windows host.** With clipboard sync enabled, copying through a shortcut or an application menu on the host sends the new content to the controller’s selected destination. Duplicate notifications and Weblink’s own clipboard writes are ignored.
+- **Keyboard shortcuts and paste.** Physical key presses and releases reach the remote application, including Ctrl+C and Ctrl+V. A local system paste transfers the text, images or files supplied by that event. Consecutive pastes are processed in order.
+
+### Maintenance
+
+- Update the desktop framework to Tauri 2.13.0 and pick up security fixes in `cookie` 0.18.3 and the Linux GTK dependency `glib` 0.22.11.
+- Web and desktop builds skip unused icons and date locales. Preview builds can run alongside tests, and CI reuses cached public dependencies.
+
 ## [1.3.8] - 2026-11-17
 
 Weblink 1.3.8 improves Windows screen-sharing performance, adds compact stream statistics with per-frame latency timing, fixes simultaneous playback of received audio, and adds live automation status and saved MCP token usage.

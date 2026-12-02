@@ -138,7 +138,7 @@ Use Automatic first, or H.264 for a compatibility check, then restart sharing. I
 
 1. Check the intended source. Microphone sound requires capture permission, the correct input device, and an unmuted sender. Screen sound requires an audio track from the selected sharing source; sharing video alone does not add it.
 2. On the receiving device, enable listening and unmute the relevant member or source. Also check site/tab mute, the operating system's app volume, and the actual headphone or speaker output.
-3. Use the app's listening action explicitly. Browser autoplay can block the audio player; Windows native reception also needs its Web Audio playback context to run.
+3. If listening is enabled and the browser blocked autoplay, tap the meeting page to retry. You can also use the listening button. Windows native reception also needs its Web Audio playback context to run.
 4. If the chosen output was disconnected or is unavailable, choose an available output when supported, or return to the system default.
 5. On Windows, suppressing local playback during native system-audio sharing mutes active playback endpoints while capture continues. If local listening is required, disable that option and restart system-audio sharing.
 6. If sound stopped after manually choosing an audio codec, return to Automatic and restart the affected source.
@@ -148,9 +148,10 @@ Video decoding and sound playback are separate checks. The [audio path article](
 ### The connection works, but video is black, audio-only, or stuttering. What should I try? {#video}
 
 1. Check whether the sender’s local preview is normal. If it is already black, reselect the capture source and check [capture permissions](#capture).
-2. Restart sharing with Automatic or H.264 when available. If that fixes the picture, investigate the previously selected codec and the receiver’s decoding support, especially H.265.
-3. Lower resolution, frame rate, and bitrate. Check device load and the [current connection speed](connection.md#speed-test); a congested direct or TURN path can cause stuttering.
-4. If only one viewer fails, compare that viewer’s browser, version, GPU/driver, network, and receive-quality settings with a working viewer.
+2. Before restarting, copy [stream statistics](media.md#statistics) from each end if available. If the receiver shows incoming video traffic and zero decoded frames, check the codec. If frames are decoding and the displayed frame rate stays at zero, check the receiver’s graphics output.
+3. Restart sharing with Automatic or H.264 when available. If that fixes the picture, investigate the previously selected codec and the receiver’s decoding support, especially H.265.
+4. Lower resolution, frame rate, and bitrate. Check device load and the [current connection speed](connection.md#speed-test). A congested direct or TURN path can cause stuttering.
+5. If only one viewer fails, compare that viewer’s browser, version, GPU/driver, network, and receive-quality settings with a working viewer.
 
 A normal local preview does not prove the remote device can decode the transmitted stream. If no peer data connects at all, return to [connection troubleshooting](#peer-connection).
 

@@ -4,7 +4,7 @@
     <img src="apps/web/public/branding/weblink-logo-light.svg" alt="Weblink" width="300" height="96" />
   </picture>
 
-  <h3>Share more. Install less.</h3>
+  <h3>Join the same room to connect your devices.</h3>
 
   <p>
     Chat, share files, make calls, and control your desktop with WebRTC.

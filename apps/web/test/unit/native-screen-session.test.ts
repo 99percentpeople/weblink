@@ -1760,45 +1760,74 @@ it("ignores a stale capability read after a newer permission refresh", async () 
   session.reset();
 });
 
-it("retains an owner rebind when a newer permission refresh overtakes it", async () => {
-  const capabilities = { request: true, host: true };
-  const load = vi.fn(async () => capabilities);
-  const session = new NativeScreenSession({
-    loadControlCapabilities: load,
-    loadIceServers: async () => [],
-    relayOnly: () => false,
-    changed: vi.fn(),
-    error: vi.fn(),
-  });
-  const channel = new Channel();
-  const pub = { ...publication(), controlEligible: true };
-  session.bind(channel as unknown as RTCDataChannel);
-  session.setPublication(pub);
-  session.setRemoteCapabilities({
-    screen: {
-      decode: { video: null, audio: null },
-      trickleIce: false,
-      multiScreen: false,
-    },
-  });
+it.each([true, false])(
+  "rebinds on an overlapping owner refresh only for a control-capable viewer (request=%s)",
+  async (request) => {
+    const capabilities = { request: true, host: true };
+    const load = vi.fn(async () => capabilities);
+    const session = new NativeScreenSession({
+      loadControlCapabilities: load,
+      controlContext: async () => ({
+        ownerId: "owner",
+        clientId: "alice",
+        peerGeneration: "peer",
+      }),
+      loadIceServers: async () => [],
+      relayOnly: () => false,
+      changed: vi.fn(),
+      error: vi.fn(),
+    });
+    const channel = new Channel();
+    const pub = { ...publication(), controlEligible: true };
+    session.bind(channel as unknown as RTCDataChannel);
+    session.setPublication(pub);
+    session.setRemoteCapabilities({
+      control: {
+        request,
+        host: false,
+        occupancy: { state: "idle" },
+      },
+      screen: {
+        decode: { video: null, audio: null },
+        trickleIce: false,
+        multiScreen: false,
+      },
+    });
 
-  await flush();
-  const pending = deferred<typeof capabilities>();
-  load.mockReturnValueOnce(pending.promise);
-  const rebind = session.refreshControlCapabilities(true);
-  try {
-    await session.refreshControlCapabilities();
     await flush();
-    expect(pub.closePeer).toHaveBeenCalledOnce();
-    expect(pub.offer).toHaveBeenCalledTimes(2);
-    pending.resolve(capabilities);
-    await rebind;
-    expect(pub.offer).toHaveBeenCalledTimes(2);
-  } finally {
-    pending.resolve(capabilities);
-    session.reset();
-  }
-});
+    const offer = channel.sent.find(
+      (s) => s.type === "offer",
+    );
+    expect(offer.control === true).toBe(request);
+    channel.receive({
+      type: "answer",
+      id: offer.id,
+      sdp: "answer",
+    });
+    await flush();
+    const pending = deferred<typeof capabilities>();
+    load.mockReturnValueOnce(pending.promise);
+    const rebind = session.refreshControlCapabilities(true);
+    try {
+      await session.refreshControlCapabilities();
+      await flush();
+      expect(pub.closePeer).toHaveBeenCalledTimes(
+        request ? 1 : 0,
+      );
+      expect(
+        channel.sent.filter((s) => s.type === "stop"),
+      ).toHaveLength(request ? 1 : 0);
+      pending.resolve(capabilities);
+      await rebind;
+      expect(pub.offer).toHaveBeenCalledTimes(
+        request ? 2 : 1,
+      );
+    } finally {
+      pending.resolve(capabilities);
+      session.reset();
+    }
+  },
+);
 
 it("retries a failed control transport for the same shared source and binds a fresh controller", async () => {
   const { session, channel, port } = setup();

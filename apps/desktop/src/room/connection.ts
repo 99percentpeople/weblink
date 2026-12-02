@@ -271,7 +271,11 @@ class NativeConnection
         if (event.event.type === "audio")
           source?.output.audio();
         if (event.event.type === "error")
-          this.removeOutput(event.key);
+          this.failOutput(
+            event.key,
+            event.event.error ??
+              "Native media output failed",
+          );
         break;
       }
       case "untrack":
@@ -356,16 +360,32 @@ class NativeConnection
       this.presentation,
       changed,
       () => this.removeOutput(event.key),
+      (error) => this.failOutput(event.key, error),
     );
-    const t = this.transceiver(null, output.track ?? null);
+    const t = this.transceiver(
+      null,
+      output.track ?? null,
+      event.streams,
+    );
     t.mid = event.mid;
     this.incoming.set(event.key, {
       output,
       t,
       published: false,
     });
-    void output.ready.then(changed, () =>
-      this.removeOutput(event.key),
+    void output.ready.then(changed, (error) =>
+      this.failOutput(event.key, error),
+    );
+  }
+  private failOutput(key: number, cause: unknown) {
+    const entry = this.incoming.get(key);
+    if (!entry) return;
+    const kind = entry.output.track?.kind ?? "media";
+    this.removeOutput(key);
+    this.report(
+      new Error(
+        `Native room ${kind} output failed: ${cause instanceof Error ? cause.message : String(cause)}`,
+      ),
     );
   }
   private removeOutput(key: number) {
@@ -378,6 +398,7 @@ class NativeConnection
   private transceiver(
     local: MediaStreamTrack | null,
     remote: MediaStreamTrack | null,
+    roomStreamIds?: readonly string[],
   ): NativeTransceiver {
     let parameters: RTCRtpSendParameters = {
       transactionId: crypto.randomUUID(),
@@ -411,6 +432,7 @@ class NativeConnection
       },
       receiver: {
         track: remote,
+        roomStreamIds,
         getStats: () =>
           this.trackStats(t.mid, "inbound-rtp"),
       },
@@ -594,7 +616,10 @@ class NativeConnection
         const entry = [...this.incoming.values()].find(
           (e) => e.t.mid === mid,
         );
-        if (entry?.output.track?.kind === "video")
+        if (
+          entry?.published &&
+          entry.output.track?.kind === "video"
+        )
           report.nativeReceive = await entry.output.stats();
       }
     }

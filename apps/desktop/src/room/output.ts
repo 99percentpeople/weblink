@@ -18,6 +18,7 @@ export function roomOutput(
   kind: "audio" | "video",
   presentation: NativePresentation,
   changed: () => void,
+  ended: () => void,
   failed: (error: unknown) => void,
 ): RoomOutput {
   if (kind === "video") {
@@ -25,7 +26,7 @@ export function roomOutput(
       `${id}/${key}`,
       false,
       changed,
-      () => failed(new Error("Native surface ended")),
+      ended,
       failed,
     );
     return {

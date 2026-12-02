@@ -12,6 +12,7 @@ interface Playback {
   playing: boolean;
   version: number;
   binding?: Promise<void>;
+  activation?: AbortController;
 }
 
 /** Each borrowed track needs its own renderer: Chromium does not mix multiple
@@ -183,6 +184,7 @@ export class AudioPlayback {
 
   private pause(player: Playback) {
     player.version++;
+    player.activation?.abort();
     player.element.pause();
     player.playing = false;
   }
@@ -190,6 +192,7 @@ export class AudioPlayback {
   private play(player: Playback) {
     if (!this.wanted || !player.ready || player.playing)
       return;
+    player.activation?.abort();
     const version = ++player.version;
     void player.element.play().then(
       () => {
@@ -201,13 +204,31 @@ export class AudioPlayback {
         player.playing = this.wanted;
         this.notify();
       },
-      () => {
+      (error: unknown) => {
         if (
           !this.attached(player.element) ||
           player.version !== version
         )
           return;
         player.playing = false;
+        if (
+          this.wanted &&
+          error instanceof DOMException &&
+          error.name === "NotAllowedError"
+        ) {
+          // Mobile browsers can require a tap after the remote track arrives.
+          // Retry inside that gesture while this renderer is still wanted.
+          const activation = new AbortController();
+          player.activation = activation;
+          const retry = () => this.play(player);
+          const doc = player.element.ownerDocument;
+          doc.addEventListener("click", retry, {
+            signal: activation.signal,
+          });
+          doc.addEventListener("keydown", retry, {
+            signal: activation.signal,
+          });
+        }
         this.notify();
       },
     );
@@ -279,6 +300,7 @@ export class AudioPlayback {
   onPlaying(element: HTMLAudioElement): void {
     const player = this.players.get(element);
     if (!player) return;
+    player.activation?.abort();
     if (!this.wanted || !player.ready) this.pause(player);
     else player.playing = true;
     this.notify();

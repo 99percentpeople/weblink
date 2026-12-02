@@ -7,6 +7,7 @@ import {
 } from "vitest";
 import { RoomScreens } from "@/libs/domain/room-screen";
 import { ROOM_SCREEN_PREFIX } from "@/libs/domain/native-screen/signaling";
+import { ScreenDecodeStallError } from "@/libs/domain/native-screen/errors";
 import type {
   RoomConnection,
   RoomScreenTransport,
@@ -151,6 +152,100 @@ it("matches early RTP and input channels to an authorized publication, then rele
     } as RTCTrackEvent),
   ).toBe(false);
 });
+
+it.each(["stall", "silent", "ready", "closed"] as const)(
+  "observes only this native screen's RTP before its first frame: %s",
+  async (outcome) => {
+    vi.useFakeTimers();
+    const video = Object.assign(new EventTarget(), {
+      kind: "video",
+    });
+    let bytes = 0;
+    const getStats = vi.fn(
+      async () =>
+        new Map([
+          [
+            "rtp",
+            {
+              type: "inbound-rtp",
+              kind: "video",
+              framesDecoded: 0,
+              bytesReceived:
+                outcome === "silent" ? 0 : ++bytes,
+            },
+          ],
+        ]),
+    );
+    const unrelated = vi.fn();
+    const pc = Object.assign(new EventTarget(), {
+      connectionState: "connected",
+      getReceivers: () => [
+        {
+          track: { kind: "video" },
+          roomStreamIds: ["another-screen"],
+          getStats: unrelated,
+        },
+        {
+          track: { kind: "audio" },
+          roomStreamIds: ["weblink-screen-" + id],
+          getStats: unrelated,
+        },
+        {
+          track: video,
+          roomStreamIds: ["weblink-screen-" + id],
+          getStats,
+        },
+      ],
+    });
+    const screens = new RoomScreens(
+      () => pc as unknown as RoomConnection,
+      () => true,
+      true,
+    );
+    const receiver = screens.receiver(
+      offer,
+      {},
+      vi.fn(),
+      vi.fn(),
+    );
+    try {
+      const result = receiver
+        .connected()
+        .catch((error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(2000);
+      if (outcome === "ready") {
+        screens.track({
+          track: video,
+          streams: [],
+          roomStreamIds: ["weblink-screen-" + id],
+        } as unknown as RTCTrackEvent);
+      } else if (outcome === "closed") {
+        screens.reset();
+      }
+      await vi.advanceTimersByTimeAsync(20000);
+      if (outcome === "stall")
+        expect(await result).toBeInstanceOf(
+          ScreenDecodeStallError,
+        );
+      if (outcome === "silent")
+        expect(await result).toEqual(
+          new Error("Room screen track timed out"),
+        );
+      if (outcome === "closed")
+        expect(await result).toEqual(
+          new Error("Room screen stopped"),
+        );
+      if (outcome === "ready")
+        expect(await result).toBeUndefined();
+      expect(unrelated).not.toHaveBeenCalled();
+      expect(getStats).toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      receiver.close();
+      vi.useRealTimers();
+    }
+  },
+);
 
 it("publishes and retires a screen on its original room even after a reconnect", async () => {
   const room: RoomScreenTransport = {

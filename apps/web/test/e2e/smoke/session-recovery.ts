@@ -304,6 +304,47 @@ async function main() {
       controller.abort();
     }
   };
+  const verifyBriefIceLoss = async () => {
+    // Control the order of transport notifications while real RTP is flowing.
+    const viewer = b.peerConnection!;
+    const playingTrack = remoteTracks().find(
+      (track) => track.kind === "video",
+    )!;
+    const video = viewer
+      .getReceivers()
+      .find((receiver) => receiver.track === playingTrack)!;
+    const framesDecoded = async () => {
+      let frames = 0;
+      (await video.getStats()).forEach((stat) => {
+        if (stat.type === "inbound-rtp")
+          frames += stat.framesDecoded ?? 0;
+      });
+      return frames;
+    };
+    const beforeDrop = await framesDecoded();
+    Object.defineProperty(viewer, "iceConnectionState", {
+      configurable: true,
+      value: "disconnected",
+    });
+    try {
+      sb.events.emit("peeravailable", undefined);
+      window.dispatchEvent(new Event("online"));
+    } finally {
+      Reflect.deleteProperty(viewer, "iceConnectionState");
+      viewer.dispatchEvent(
+        new Event("iceconnectionstatechange"),
+      );
+    }
+    assert(
+      b.peerConnection === viewer &&
+        remoteTracks().includes(playingTrack),
+      "brief ICE loss during availability must preserve the receiver and its track",
+    );
+    await until(
+      async () => (await framesDecoded()) > beforeDrop,
+      "existing video receiver continues decoding after brief ICE loss",
+    );
+  };
   const exerciseMediaChanges = async (label: string) => {
     const oldA = a.peerConnection!,
       oldB = b.peerConnection!;
@@ -423,6 +464,8 @@ async function main() {
         b.peerConnection === stableB,
       "signaling-only outage should preserve working media",
     );
+
+    await verifyBriefIceLoss();
 
     // Both established peers now share one generation. Ignoring a colliding
     // offer must not retire that generation and discard the subsequent answer.
@@ -768,6 +811,7 @@ async function main() {
       serverNotifiedRecoveryWithLocalSignalingUnchanged: true,
       initialInterruptedJoinRecovered: true,
       signalingOnlyOutagePreservedMedia: true,
+      briefIceLossPreservedDecoding: true,
       simultaneousRecoveryCycles: 3,
       simultaneousOfferCollisionResolved: true,
       sameGenerationCollisionResolved: true,

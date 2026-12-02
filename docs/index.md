@@ -1,9 +1,11 @@
 ---
-description: Connect two devices to send a file or control a Windows computer.
+description: Use a room ID or an invite link to join the same room on both devices. Learn how to send a file or remotely control a Windows PC.
 outline: 2
 ---
 
 # Quick start
+
+**Join the same room to connect your devices.**
 
 Choose a first task: [send a file](#connect-two-devices) or [control a computer](#first-remote-session).
 

@@ -399,6 +399,96 @@ describe("event-driven peer recovery", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it.each(["peer", "ice"] as const)(
+    "keeps a playing session when availability overlaps a brief %s disconnection",
+    async (transport) => {
+      vi.useFakeTimers();
+      const h = harness(true);
+      const pc = {
+        connectionState:
+          "connected" as RTCPeerConnectionState,
+        iceConnectionState:
+          "connected" as RTCIceConnectionState,
+      };
+      const connection = pc as RTCPeerConnection;
+      h.setPeerConnection(connection);
+      h.signal("connected");
+      await vi.advanceTimersByTimeAsync(0);
+      if (transport === "peer")
+        pc.connectionState = "disconnected";
+      pc.iceConnectionState = "disconnected";
+      if (transport === "peer")
+        h.controller.handleConnectionStateChange(
+          connection,
+        );
+      window.dispatchEvent(new Event("online"));
+      h.peerOnline();
+      h.signal("disconnected");
+      h.signal("connected");
+      await vi.advanceTimersByTimeAsync(
+        PEER_SESSION_DISCONNECTED_GRACE_MS - 1,
+      );
+      pc.connectionState = "connected";
+      pc.iceConnectionState = "connected";
+      if (transport === "ice")
+        h.controller.handleIceStateChange(connection);
+      else
+        h.controller.handleConnectionStateChange(
+          connection,
+        );
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(
+        PEER_SESSION_DISCONNECTED_GRACE_MS,
+      );
+      expect(h.reconnect).not.toHaveBeenCalled();
+      expect(h.disconnect).not.toHaveBeenCalled();
+    },
+  );
+
+  it("recovers once at the original deadline despite repeated availability", async () => {
+    vi.useFakeTimers();
+    const h = harness(true);
+    h.signal("connected");
+    await vi.advanceTimersByTimeAsync(0);
+    const pc = {
+      connectionState: "connected",
+      iceConnectionState: "disconnected",
+    } as RTCPeerConnection;
+    h.setPeerConnection(pc);
+    h.peerOnline();
+    await vi.advanceTimersByTimeAsync(
+      PEER_SESSION_DISCONNECTED_GRACE_MS - 1,
+    );
+    window.dispatchEvent(new Event("online"));
+    expect(h.reconnect).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.reconnect).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(
+      PEER_SESSION_DISCONNECTED_GRACE_MS,
+    );
+    expect(h.reconnect).toHaveBeenCalledOnce();
+  });
+
+  it("handles a transport that has already failed when the grace timer fires", async () => {
+    vi.useFakeTimers();
+    const h = harness(true);
+    h.signal("connected");
+    await vi.advanceTimersByTimeAsync(0);
+    const pc = {
+      connectionState:
+        "disconnected" as RTCPeerConnectionState,
+    };
+    h.setPeerConnection(pc as RTCPeerConnection);
+    h.controller.handleConnectionStateChange(
+      pc as RTCPeerConnection,
+    );
+    pc.connectionState = "failed";
+    await vi.advanceTimersByTimeAsync(
+      PEER_SESSION_DISCONNECTED_GRACE_MS,
+    );
+    expect(h.reconnect).toHaveBeenCalledOnce();
+  });
+
   it("waits while frozen and resumes once without a retry loop", async () => {
     const h = harness(true);
     h.signal("connected");

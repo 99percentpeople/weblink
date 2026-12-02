@@ -4,7 +4,7 @@
     <img src="apps/web/public/branding/weblink-logo-light.svg" alt="Weblink" width="300" height="96" />
   </picture>
 
-  <h3>分享更多，安装更少。</h3>
+  <h3>加入同一房间，让设备相连。</h3>
 
   <p>
     通过 WebRTC 聊天、分享文件、音视频通话和控制远程桌面。

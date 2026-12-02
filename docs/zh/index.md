@@ -1,9 +1,11 @@
 ---
-description: 连接两台设备，传送文件或控制 Windows 电脑。
+description: 在两台设备上通过房间 ID 或邀请链接加入同一房间，了解如何传送文件或远程控制 Windows 电脑。
 outline: 2
 ---
 
 # 快速开始
+
+**加入同一房间，让设备相连。**
 
 先选一件想完成的事：[传送文件](#connect-two-devices)，或[远程控制电脑](#first-remote-session)。
 

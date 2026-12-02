@@ -414,6 +414,11 @@ export class PeerSession {
       () => this.lifecycle.handleConnectionStateChange(pc),
       { signal: controller.signal },
     );
+    pc.addEventListener(
+      "iceconnectionstatechange",
+      () => this.lifecycle.handleIceStateChange(pc),
+      { signal: controller.signal },
+    );
 
     pc.addEventListener(
       "negotiationneeded",

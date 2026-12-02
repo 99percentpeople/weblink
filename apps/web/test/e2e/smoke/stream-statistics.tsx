@@ -68,14 +68,22 @@ export async function streamStatisticsCheck(
       );
     details.click();
     await until(() => {
-      const text =
-        host.querySelector(
-          '[data-stream-statistics] [role="group"]',
-        )?.textContent ?? "";
+      const group = host.querySelector(
+        '[data-stream-statistics] [role="group"]',
+      );
+      const text = group?.textContent ?? "";
+      // Presentation and receive metrics share a section for the same track.
+      const displayRate =
+        Array.from(
+          group?.querySelectorAll("dt") ?? [],
+        ).find(
+          (label) =>
+            label.textContent ===
+            t("video.statistics.frame_rate"),
+        )?.nextElementSibling?.textContent ?? "";
       return (
         /VP8|H264|VP9|AV1/i.test(text) &&
-        /[1-9][\d.]* FPS/.test(text) &&
-        text.includes(t("video.statistics.display")) &&
+        /[1-9][\d.]* FPS/.test(displayRate) &&
         /[\d.]+ kbps|[\d.]+ Mbps/.test(text) &&
         /[\d.]+ ms/.test(text)
       );

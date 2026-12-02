@@ -845,6 +845,48 @@ describe("meeting audio playback", () => {
     expect(player.playState()).toBe(true);
   });
 
+  it("retries only autoplay-denied tracks on a tap and stops listening after playback starts", async () => {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    play
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(
+        new DOMException("blocked", "NotAllowedError"),
+      );
+    connect(new Stream([track(), track()]));
+    const view = setup();
+    await flush();
+    const [playing, blocked] = outputs(view.container);
+    document.body.click();
+    expect(play.mock.contexts).toEqual([
+      playing,
+      blocked,
+      blocked,
+    ]);
+    await flush();
+    expect(player.playState()).toBe(true);
+    document.body.click();
+    expect(play).toHaveBeenCalledTimes(3);
+  });
+
+  it.each(["pause", "detach"] as const)(
+    "cancels pending gesture recovery on %s",
+    async (action) => {
+      const play = vi.mocked(
+        HTMLMediaElement.prototype.play,
+      );
+      play.mockRejectedValueOnce(
+        new DOMException("blocked", "NotAllowedError"),
+      );
+      connect(new Stream([track()]));
+      const view = setup();
+      await flush();
+      if (action === "pause") player.setPlay(false);
+      else view.unmount();
+      document.body.click();
+      expect(play).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it("ignores detached streams and releases playback on unmount", async () => {
     const oldStream = new Stream([track()]);
     connect(oldStream);

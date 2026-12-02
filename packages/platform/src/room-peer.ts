@@ -9,6 +9,8 @@ export type RoomSender = Pick<
 >;
 export interface RoomReceiver {
   readonly track: MediaStreamTrack | null;
+  /** Native RTP stream IDs are available before the first displayable frame. */
+  readonly roomStreamIds?: readonly string[];
   getStats(): Promise<RTCStatsReport>;
   getSynchronizationSources?: RTCRtpReceiver["getSynchronizationSources"];
 }

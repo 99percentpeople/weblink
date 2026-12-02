@@ -25,6 +25,19 @@ export interface PeerSessionLifecycleOptions {
   ensureMessageChannelReady(reason: string): Promise<void>;
 }
 
+function transportState(
+  pc: RoomConnection,
+): RTCPeerConnectionState {
+  // Native ICE and aggregate connection events arrive separately.
+  const state = pc.connectionState;
+  if (state === "connected" || state === "disconnected") {
+    if (pc.iceConnectionState === "failed") return "failed";
+    if (pc.iceConnectionState === "disconnected")
+      return "disconnected";
+  }
+  return state;
+}
+
 export class PeerSessionLifecycleController {
   private readonly browserController =
     new AbortController();
@@ -141,11 +154,9 @@ export class PeerSessionLifecycleController {
       return;
 
     const pc = this.options.getPeerConnection();
-    if (
-      pc?.connectionState === "connected" &&
-      pc.iceConnectionState !== "disconnected" &&
-      pc.iceConnectionState !== "failed"
-    ) {
+    const state = pc && transportState(pc);
+    if (pc && state === "connected") {
+      this.clearDisconnectionTimer();
       this.options.updateMessageChannelOpenState();
       if (this.options.isMessageChannelReady()) return;
       void this.options
@@ -158,6 +169,10 @@ export class PeerSessionLifecycleController {
             this.options.isMessageChannelReady()
           )
             return;
+          if (transportState(pc) === "disconnected") {
+            this.waitForTransportRecovery(pc);
+            return;
+          }
           void this.handleDisconnection(
             `resume:${reason}:messagechannel-not-ready`,
           );
@@ -171,8 +186,12 @@ export class PeerSessionLifecycleController {
       this.pendingAvailability = reason;
       return;
     }
+    if (pc && state === "disconnected") {
+      this.waitForTransportRecovery(pc);
+      return;
+    }
     // An incoming offer/initial connection already owns the current attempt.
-    if (pc?.connectionState === "connecting") return;
+    if (state === "connecting") return;
     void this.handleDisconnection(
       `resume:${reason}${pc ? "" : ":missing-peerconnection"}`,
     );
@@ -180,39 +199,57 @@ export class PeerSessionLifecycleController {
 
   handleConnectionStateChange(pc: RoomConnection): void {
     if (pc !== this.options.getPeerConnection()) return;
-    switch (pc.connectionState) {
+    const state =
+      this.disconnectionTimer === null
+        ? pc.connectionState
+        : transportState(pc);
+    if (state === "disconnected") {
+      this.waitForTransportRecovery(pc);
+      return;
+    }
+    this.clearDisconnectionTimer();
+    switch (state) {
       case "connecting":
         this.options.setStatus("connecting");
         break;
       case "connected":
-        this.clearDisconnectionTimer();
         this.markConnectable();
         this.options.setStatus("connected");
         void this.options.ensureMessageChannelReady(
           "connectionstatechange:connected",
         );
         break;
-      case "disconnected":
-        if (this.disconnectionTimer !== null) return;
-        this.disconnectionTimer = window.setTimeout(() => {
-          this.disconnectionTimer = null;
-          if (
-            pc !== this.options.getPeerConnection() ||
-            pc.connectionState !== "disconnected"
-          )
-            return;
-          void this.handleDisconnection(
-            "connectionstatechange:disconnected",
-          );
-        }, PEER_SESSION_DISCONNECTED_GRACE_MS);
-        break;
       case "failed":
       case "closed":
         void this.handleDisconnection(
-          `connectionstatechange:${pc.connectionState}`,
+          `connectionstatechange:${state}`,
         );
         break;
     }
+  }
+
+  handleIceStateChange(pc: RoomConnection): void {
+    // Finish an existing grace period when ICE recovers ahead of the
+    // aggregate state event. ICE notifications alone do not start recovery.
+    if (this.disconnectionTimer !== null)
+      this.handleConnectionStateChange(pc);
+  }
+
+  private waitForTransportRecovery(
+    pc: RoomConnection,
+  ): void {
+    if (this.disconnectionTimer !== null) return;
+    this.disconnectionTimer = window.setTimeout(() => {
+      this.disconnectionTimer = null;
+      if (pc !== this.options.getPeerConnection()) return;
+      const state = transportState(pc);
+      if (
+        state === "disconnected" ||
+        state === "failed" ||
+        state === "closed"
+      )
+        void this.handleDisconnection(`transport:${state}`);
+    }, PEER_SESSION_DISCONNECTED_GRACE_MS);
   }
 
   clearDisconnectionTimer(): void {

@@ -29,6 +29,7 @@ type Source = {
   channels: RTCDataChannel[];
   pendingReady?: string;
   stopListening?: () => void;
+  stopMonitor?: () => void;
   lifetime: AbortController;
   expiry?: ReturnType<typeof setTimeout>;
   update?: () => void;
@@ -196,7 +197,39 @@ export class RoomScreens {
       ? { maxProcessingDelayMs: 250 }
       : {};
     let wake: (() => void) | undefined;
-    let monitor: (() => void) | undefined;
+    const observeDecode = (
+      healthy: () => void,
+      stalled: () => void,
+    ) =>
+      monitorScreenDecode(
+        {
+          async getStats() {
+            const track = source.stream.getVideoTracks()[0];
+            const receiver = pc
+              .getReceivers()
+              .find((r) =>
+                track
+                  ? r.track === track
+                  : r.track?.kind === "video" &&
+                    r.roomStreamIds?.includes(
+                      STREAM_PREFIX + id,
+                    ),
+              );
+            return receiver
+              ? receiver.getStats()
+              : new Map();
+          },
+          get connectionState() {
+            return pc.connectionState;
+          },
+          addEventListener: pc.addEventListener.bind(pc),
+          removeEventListener:
+            pc.removeEventListener.bind(pc),
+        },
+        healthy,
+        stalled,
+        monitorOptions,
+      );
     source.update = () => {
       if (!active()) return;
       changed(
@@ -230,8 +263,10 @@ export class RoomScreens {
       connected: () =>
         new Promise<void>((resolve, reject) => {
           const signal = source.lifetime.signal;
+          let startup: (() => void) | undefined;
           const finish = (error?: Error) => {
             clearTimeout(timer);
+            startup?.();
             signal.removeEventListener("abort", abort);
             wake = undefined;
             error ? reject(error) : resolve();
@@ -253,28 +288,24 @@ export class RoomScreens {
           signal.addEventListener("abort", abort, {
             once: true,
           });
+          // Native presentation publishes the track only after its first
+          // frame. RTP progress is already observable on the room receiver.
+          if (
+            this.native &&
+            active() &&
+            !source.stream.getVideoTracks().length
+          )
+            startup = observeDecode(
+              () => {},
+              () => finish(new ScreenDecodeStallError()),
+            );
           wake();
         }),
       monitorDecode(healthy) {
-        const track = source.stream.getVideoTracks()[0];
-        const receiver = pc
-          .getReceivers()
-          .find((r) => r.track === track);
-        if (!receiver) return;
-        monitor?.();
-        monitor = monitorScreenDecode(
-          {
-            getStats: () => receiver.getStats(),
-            get connectionState() {
-              return pc.connectionState;
-            },
-            addEventListener: pc.addEventListener.bind(pc),
-            removeEventListener:
-              pc.removeEventListener.bind(pc),
-          },
-          healthy,
-          () => failed(new ScreenDecodeStallError()),
-          monitorOptions,
+        source.stopMonitor?.();
+        if (!active()) return;
+        source.stopMonitor = observeDecode(healthy, () =>
+          failed(new ScreenDecodeStallError()),
         );
       },
       decodeFailed() {
@@ -285,7 +316,6 @@ export class RoomScreens {
       getVideoStats: (t) =>
         readBrowserVideoStats(pc, t, "receive"),
       close: () => {
-        monitor?.();
         if (active()) {
           this.remove(id);
           changed(null);
@@ -355,6 +385,7 @@ export class RoomScreens {
     this.sources.delete(id);
     clearTimeout(source.expiry);
     source.lifetime.abort();
+    source.stopMonitor?.();
     source.control?.close();
     source.channels.forEach((c) => c.close());
   }
